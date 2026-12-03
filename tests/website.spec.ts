@@ -19,6 +19,9 @@ async function scrollTo(page: Page, selector: string) {
 
 for (const [path, heading] of pages) {
   test(path + " renders accessible content without broken assets", async ({ page }) => {
+    // The one-page home checks over 40 images, each scrolled into view, which
+    // takes longer than the default timeout in CI WebKit.
+    if (path === "/") test.slow()
     const response = await page.goto(path + off)
     expect(response?.status()).toBe(200)
     await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(heading)
