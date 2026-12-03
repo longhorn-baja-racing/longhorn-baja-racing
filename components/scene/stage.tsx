@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react"
 /**
  * Sticky full-screen canvas behind the hero and subteam sections. three.js
  * loads in its own chunk after the page is interactive, so text and images
- * paint first. Without WebGL the page keeps its static glow background.
+ * paint first. Without WebGL, or when frames run too slowly, the page keeps
+ * its static glow background. `?3d=off` skips the scene and `?3d=force` runs it
+ * even on a software renderer (both for testing).
  */
 export default function Stage() {
   const host = useRef<HTMLDivElement>(null)
@@ -21,7 +23,13 @@ export default function Stage() {
     const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
     const lowPower = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || !!nav.connection?.saveData
 
+    const mode = new URLSearchParams(window.location.search).get("3d")
+
     const boot = () => {
+      if (mode === "off") {
+        setState("off")
+        return
+      }
       import("./engine")
         .then(({ createEngine }) => {
           if (disposed) return
@@ -31,9 +39,14 @@ export default function Stage() {
             callout: callout.current,
             reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
             lowPower,
-            force: new URLSearchParams(window.location.search).get("3d") === "force",
+            force: mode === "force",
             onReady: () => setState("ready"),
             onLost: () => setState("off"),
+            onSlow: () => {
+              engine?.dispose()
+              engine = null
+              setState("off")
+            },
           })
           if (!engine) setState("off")
         })

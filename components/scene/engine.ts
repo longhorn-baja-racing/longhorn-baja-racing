@@ -24,11 +24,18 @@ export type EngineOptions = {
   force: boolean
   onReady: () => void
   onLost: () => void
+  /** Frames are too slow to keep the scene; the caller should dispose it. */
+  onSlow: () => void
 }
 
 export type Engine = { dispose: () => void }
 
 const BG = 0x0a0908
+/** Frames skipped while shaders compile, then frames sampled for the speed check. */
+const SLOW_WARMUP = 4
+const SLOW_SAMPLES = 12
+/** A median frame slower than this (under 10 fps) means software rendering. */
+const SLOW_FRAME_MS = 100
 /** Shots are authored close to the car; this pulls every camera back to frame it. */
 const DIST = 1.6
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x))
@@ -255,6 +262,7 @@ export function createEngine(o: EngineOptions): Engine | null {
   let flow = 0
   let frames = 0
   let slowTime = 0
+  const intervals: number[] = []
   let ready = false
   let first = true
   const introStart = !reducedMotion && window.scrollY < window.innerHeight * 0.6
@@ -264,8 +272,24 @@ export function createEngine(o: EngineOptions): Engine | null {
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
-    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016)
+    const interval = last ? now - last : 0
+    const dt = Math.min(0.05, last ? interval / 1000 : 0.016)
     last = now
+
+    // Some browsers (WebKit) hide the renderer name, so software rendering can
+    // slip past webglSupported. It shows up as a crawling frame rate that also
+    // stalls scrolling; fall back to the static background instead.
+    if (!o.force && !reducedMotion && interval && intervals.length < SLOW_WARMUP + SLOW_SAMPLES) {
+      intervals.push(interval)
+      if (intervals.length === SLOW_WARMUP + SLOW_SAMPLES) {
+        const sorted = intervals.slice(SLOW_WARMUP).sort((a, b) => a - b)
+        if (sorted[sorted.length >> 1] > SLOW_FRAME_MS) {
+          stop()
+          o.onSlow()
+          return
+        }
+      }
+    }
     const animating = !reducedMotion
     sampleGoal()
     if (first) {

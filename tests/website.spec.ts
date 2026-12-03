@@ -3,8 +3,9 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "./fixtures"
 
 // Seasonal decorations depend on the date; these tests turn them off and
-// seasonal.spec.ts covers each one explicitly.
-const off = "?season=off"
+// seasonal.spec.ts covers each one explicitly. The 3D scene is off too, since CI
+// browsers render WebGL in software; its own test below turns it back on.
+const off = "?season=off&3d=off"
 
 const pages = [
   ["/", "Design. Build. Race."],
@@ -108,7 +109,7 @@ test("every subteam has its own step in the 3D walkthrough", async ({ page, isMo
 test("the 3D stage loads lazily and never blocks the page", async ({ page, browserName }) => {
   test.slow()
   // CI browsers render WebGL in software, which the site normally skips; force it here.
-  await page.goto("/" + off + "&3d=force")
+  await page.goto("/?season=off&3d=force")
   const stage = page.locator(".stage")
   await expect(stage).toHaveAttribute("aria-hidden", "true")
   // Headless browsers may or may not have WebGL; either way the page must settle.
