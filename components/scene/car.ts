@@ -15,10 +15,12 @@ import { buildSpec, groupKeys, type GroupKey, type MatKey, type Shape, type V } 
 
 export { groupKeys, groupSpec, type GroupKey, type V } from "./car-spec"
 
-function baseMaterial(key: MatKey, panelMap: THREE.Texture | null): THREE.MeshStandardMaterial {
+type Textures = { livery: THREE.Texture; number: THREE.Texture }
+
+function baseMaterial(key: MatKey, textures: Textures): THREE.MeshStandardMaterial {
   const m = (p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(p)
   switch (key) {
-    case "frame": return m({ color: 0xe6e2da, metalness: 0.35, roughness: 0.36 })
+    case "frame": return m({ color: 0x2e3034, metalness: 0.55, roughness: 0.34 })
     case "steel": return m({ color: 0xa9afb5, metalness: 0.9, roughness: 0.28 })
     case "alu": return m({ color: 0xc9cdd2, metalness: 0.8, roughness: 0.34 })
     case "dark": return m({ color: 0x1b1b1c, roughness: 0.85 })
@@ -28,7 +30,7 @@ function baseMaterial(key: MatKey, panelMap: THREE.Texture | null): THREE.MeshSt
     case "engine": return m({ color: 0x34383d, metalness: 0.6, roughness: 0.45 })
     case "seat": return m({ color: 0x151515, roughness: 0.7 })
     case "glow": return m({ color: 0x111111, emissive: 0xff8a2a, emissiveIntensity: 1.6 })
-    case "panel": return m({ color: 0xffffff, map: panelMap, metalness: 0.15, roughness: 0.45 })
+    case "panel": return m({ color: 0xffffff, map: textures.livery, metalness: 0.15, roughness: 0.45 })
     case "tank": return m({ color: 0xbf5700, metalness: 0.2, roughness: 0.4 })
     case "board": return m({ color: 0x23282d, metalness: 0.4, roughness: 0.55 })
     case "harness": return m({ color: 0x2c2420, roughness: 0.75 })
@@ -38,6 +40,9 @@ function baseMaterial(key: MatKey, panelMap: THREE.Texture | null): THREE.MeshSt
     case "light": return m({ color: 0x330000, emissive: 0xff2a1a, emissiveIntensity: 1.4 })
     case "skid": return m({ color: 0x4a4f55, metalness: 0.3, roughness: 0.85, side: THREE.DoubleSide })
     case "sheet": return m({ color: 0x33373c, metalness: 0.35, roughness: 0.8 })
+    case "orange": return m({ color: 0xd06210, metalness: 0.15, roughness: 0.5 })
+    case "wheel": return m({ color: 0x232427, metalness: 0.6, roughness: 0.38 })
+    case "number": return m({ color: 0xffffff, map: textures.number, metalness: 0.2, roughness: 0.6 })
   }
 }
 
@@ -62,6 +67,28 @@ function panelTexture() {
   g.fillText("LBR", 48, 92)
   g.font = "600 20px system-ui, sans-serif"
   g.fillText("LONGHORN BAJA RACING", 52, 136)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 4
+  return tex
+}
+
+/** Back of the firewall: black sheet with the car number in orange, as on #185. */
+function numberTexture() {
+  const c = document.createElement("canvas")
+  c.width = 256
+  c.height = 256
+  const g = c.getContext("2d")!
+  g.fillStyle = "#1c1d1f"
+  g.fillRect(0, 0, 256, 256)
+  g.fillStyle = "#f07d16"
+  g.strokeStyle = "#141414"
+  g.lineWidth = 6
+  g.font = "800 92px system-ui, sans-serif"
+  g.textAlign = "center"
+  g.textBaseline = "middle"
+  g.strokeText("185", 128, 112)
+  g.fillText("185", 128, 112)
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 4
@@ -145,9 +172,13 @@ function shapeGeometry(s: Shape, cache: WheelCache): THREE.BufferGeometry {
         pts = pts.map((p) => [p[0] + n.x * s.t / 2, p[1] + n.y * s.t / 2, p[2] + n.z * s.t / 2] as V)
       }
       // Texture runs along the car (u toward the front) and up (v), whatever the point order.
+      // A panel facing forward or back reads left to right as seen from that side
+      // (looking at the back of the car, the viewer's right is +z).
       const p0 = v3(pts[0])
       const nrm = v3(pts[1]).sub(p0).cross(v3(pts[pts.length - 1]).sub(p0)).normalize()
-      const uAxis = new THREE.Vector3(1, 0, 0).addScaledVector(nrm, -nrm.x).normalize()
+      const uAxis = Math.abs(nrm.x) > 0.9
+        ? new THREE.Vector3(0, 0, nrm.x > 0 ? -1 : 1)
+        : new THREE.Vector3(1, 0, 0).addScaledVector(nrm, -nrm.x).normalize()
       const vAxis = nrm.clone().cross(uAxis).normalize()
       if (vAxis.y < 0) vAxis.negate()
       const proj = pts.map((p) => { const d = v3(p).sub(p0); return [d.dot(uAxis), d.dot(vAxis)] })
@@ -215,7 +246,7 @@ function tireGeometry(s: Extract<Shape, { kind: "tire" }>) {
   return geo
 }
 
-/** Barrel with bead lips and a drop center, plus a six-spoke face set back from the outer lip; around +z at the origin. */
+/** Barrel with bead lips and a drop center, plus a dished steel face set back from the outer lip; around +z at the origin. */
 function rimGeometry(s: Extract<Shape, { kind: "rim" }>) {
   const { r, half, face } = s
   const t = 0.005
@@ -223,19 +254,13 @@ function rimGeometry(s: Extract<Shape, { kind: "rim" }>) {
   const prof = [...outer.map(([x, y]) => new THREE.Vector2(x, y)), ...outer.slice().reverse().map(([x, y]) => new THREE.Vector2(x - t, y))]
   prof.push(prof[0].clone())
   const parts: THREE.BufferGeometry[] = [common(new THREE.LatheGeometry(prof, 32).rotateX(Math.PI / 2))]
-  const disc = new THREE.Shape()
-  disc.absarc(0, 0, r - 0.016, 0, Math.PI * 2, false)
-  for (let k = 0; k < 6; k++) {
-    const a0 = (k / 6) * Math.PI * 2 + 0.2, a1 = a0 + Math.PI / 3 - 0.4
-    const hole = new THREE.Path()
-    hole.absarc(0, 0, r - 0.034, a0, a1, false)
-    hole.absarc(0, 0, 0.055, a1, a0, true)
-    hole.closePath()
-    disc.holes.push(hole)
-  }
+  // Dished face: flat ring inside the lip, a step down to the mounting pad, and a hole for the hub.
   const faceZ = face * (half - 0.03)
-  parts.push(common(new THREE.ExtrudeGeometry(disc, { depth: 0.008, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, faceZ - 0.004)))
-  parts.push(common(new THREE.CylinderGeometry(0.034, 0.034, 0.03, 16).rotateX(Math.PI / 2).translate(0, 0, faceZ + face * 0.012)))
+  const dish: [number, number][] = [[r - 0.012, 0], [r - 0.03, 0.004], [0.085, 0.006], [0.07, 0.016], [0.046, 0.016]]
+  const faceProf = [...dish.map(([x, z]) => new THREE.Vector2(x, faceZ + face * z)), ...dish.slice().reverse().map(([x, z]) => new THREE.Vector2(x, faceZ + face * (z - 0.006)))]
+  faceProf.push(faceProf[0].clone())
+  if (face < 0) faceProf.reverse()
+  parts.push(common(new THREE.LatheGeometry(faceProf, 32).rotateX(Math.PI / 2)))
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI * 2 + Math.PI / 4
     parts.push(common(new THREE.CylinderGeometry(0.007, 0.007, 0.018, 6).rotateX(Math.PI / 2).translate(Math.cos(a) * 0.046, Math.sin(a) * 0.046, faceZ + face * 0.008)))
@@ -268,8 +293,8 @@ const noEdges = new Set<Shape["kind"]>(["spring", "tire", "rim", "sphere", "toru
 
 export function buildCar(edgeColor: THREE.ColorRepresentation = 0xff8a2a): Car {
   const spec = buildSpec()
-  const panelMap = panelTexture()
-  const disposables: { dispose: () => void }[] = [panelMap]
+  const textures: Textures = { livery: panelTexture(), number: numberTexture() }
+  const disposables: { dispose: () => void }[] = [textures.livery, textures.number]
   const root = new THREE.Group()
   const groups = {} as Record<GroupKey, CarGroup>
   const wheelCache: WheelCache = new Map()
@@ -282,7 +307,7 @@ export function buildCar(edgeColor: THREE.ColorRepresentation = 0xff8a2a): Car {
     const matFor = (k: MatKey) => {
       let mat = mats.get(k)
       if (!mat) {
-        mat = baseMaterial(k, panelMap)
+        mat = baseMaterial(k, textures)
         mats.set(k, mat)
         group.materials.push({ mat, color: mat.color.clone(), emissive: mat.emissiveIntensity })
         disposables.push(mat)

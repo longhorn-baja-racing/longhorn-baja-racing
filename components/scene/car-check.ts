@@ -296,7 +296,7 @@ export function checkCar(parts: Part[] = buildSpec()): Report {
   const floating = parts.filter((_, i) => !seen.has(i)).map((p) => p.id)
 
   const belowGround = parts
-    .map((p, i) => ({ id: p.id, y: Math.min(...samples[i].map((s) => s[1])) }))
+    .map((p, i) => ({ id: p.id, y: samples[i].reduce((lo, s) => Math.min(lo, s[1]), Infinity) }))
     .filter((x) => x.y < (x.id.includes("tire") ? -0.015 : 0.1))
 
   mounts.sort((x, y) => y.depth - x.depth)
