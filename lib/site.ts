@@ -13,7 +13,8 @@ export const siteConfig = {
     "https://calendar.google.com/calendar/embed?src=longhornbaja%40gmail.com&ctz=America%2FChicago&mode=AGENDA&showTitle=0&showPrint=0&showCalendars=0&showTz=1",
   location: "Austin, Texas",
   university: "The University of Texas at Austin",
-  logo: "/favicon.png",
+  /** Square logo (splatter LBR on black, as on the team's socials) for structured data. */
+  logo: "/logo-box.png",
   socialImage: "/og-car.jpg",
   socialLinks: [
     "https://github.com/longhorn-baja-racing",

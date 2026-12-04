@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { shareImage, siteConfig } from "@/lib/site"
 import Nav from "@/components/site/nav"
 import Footer from "@/components/site/footer"
+import Spotlight from "@/components/site/spotlight"
 
 import "./globals.css"
 import { Archivo, IBM_Plex_Mono } from "next/font/google"
@@ -54,11 +55,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: {
-      url: "/favicon.png",
-      type: "image/png",
-      sizes: "512x512",
-    },
+    // The colored LBR wordmark in the tab; browsers without SVG icons use the PNG.
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png", type: "image/png", sizes: "512x512" },
+    ],
+    // Home-screen icon: the splatter logo on black, as on the team's socials.
     apple: "/apple-icon.png",
   },
   manifest: "/manifest.json",
@@ -116,6 +118,7 @@ export default function RootLayout({
         <Nav />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
+        <Spotlight />
       </body>
     </html>
   )

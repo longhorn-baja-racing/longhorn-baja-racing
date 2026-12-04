@@ -14,13 +14,13 @@ export default function Contact() {
           lede="From first ideas to the finish line, Longhorn Baja brings students together through hands-on engineering and off-road racing."
         />
         <div className="contact-grid">
-          <article className="contact-card contact-card--primary reveal">
+          <article className="contact-card contact-card--primary reveal" data-spotlight>
             <p className="eyebrow eyebrow--plain">For students</p>
             <h3 className="contact-title">Join the team</h3>
             <p>Interested in designing, building, testing, or supporting the vehicle? Tell us about yourself through the team application.</p>
             <a className="button button--light" href={siteConfig.applyUrl} target="_blank" rel="noopener noreferrer">Apply to Longhorn Baja <Arrow /></a>
           </article>
-          <article className="contact-card reveal">
+          <article className="contact-card reveal" data-spotlight>
             <p className="eyebrow eyebrow--plain">Get in touch</p>
             <h3 className="contact-title">Let&apos;s talk</h3>
             <p>Questions about the team, sponsorships, or working together? Reach out to Longhorn Baja Racing.</p>

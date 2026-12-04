@@ -72,7 +72,7 @@ export default function Nav() {
     >
       <div className="header-bar">
         <Link href="/" className="brand" aria-label="Longhorn Baja Racing home" onClick={(e) => { setOpen(false); if (home) { e.preventDefault(); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); history.replaceState(null, "", window.location.pathname) } }}>
-          <Image src={asset("/lbr-logo.png")} alt="" width={36} height={36} priority />
+          <Image src={asset("/lbr-logo.svg")} alt="" width={64} height={16} priority />
           <span className="brand-text">
             <span className="brand-name">Longhorn Baja Racing</span>
             <span className="brand-sub">UT Austin / Baja SAE</span>
@@ -99,6 +99,7 @@ export default function Nav() {
         </button>
       </div>
       <SeasonalDecor active={season} />
+      <span className="scroll-progress" aria-hidden="true" />
     </header>
   )
 }
