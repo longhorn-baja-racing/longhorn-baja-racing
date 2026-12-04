@@ -402,8 +402,13 @@ export function createEngine(o: EngineOptions): Engine | null {
     }
   }
 
+  // Shaders compile in the background first (in parallel where the browser
+  // supports it), so the first frame does not stall the page.
+  let compiled = false
+  let disposed = false
+  let ioSeen = false
   const start = () => {
-    if (running) return
+    if (running || !compiled || disposed) return
     running = true
     last = 0
     raf = requestAnimationFrame(frame)
@@ -416,6 +421,7 @@ export function createEngine(o: EngineOptions): Engine | null {
   // Render only while a scene section is on screen.
   const visible = new Set<Element>()
   const io = new IntersectionObserver((entries) => {
+    ioSeen = true
     for (const e of entries) {
       if (e.isIntersecting) visible.add(e.target)
       else visible.delete(e.target)
@@ -431,7 +437,11 @@ export function createEngine(o: EngineOptions): Engine | null {
   const onResize = () => measure()
   window.addEventListener("resize", onResize)
   measure()
-  start()
+  const begin = () => {
+    compiled = true
+    if (!ioSeen || visible.size) start()
+  }
+  renderer.compileAsync(scene, camera).then(begin, begin)
 
   const onLost = (e: Event) => {
     e.preventDefault()
@@ -442,6 +452,7 @@ export function createEngine(o: EngineOptions): Engine | null {
 
   return {
     dispose() {
+      disposed = true
       stop()
       io.disconnect()
       ro.disconnect()

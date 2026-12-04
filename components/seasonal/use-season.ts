@@ -7,14 +7,11 @@ export type { ActiveSeason }
 
 let cached: ActiveSeason | null | undefined
 
-/** `?season=` preview values: autumn, winter, christmas (winter plus Christmas week), off. */
+/** `?season=` preview values: autumn, christmas, off. */
 function preview(param: string | null): ActiveSeason | null | undefined {
   if (param === "off") return null
-  if (param === "autumn" || param === "winter" || param === "christmas") {
-    const season = seasons.find((s) => s.id === (param === "christmas" ? "winter" : param))!
-    return { season, ends: null, highlight: param === "christmas" }
-  }
-  return undefined
+  const season = seasons.find((s) => s.id === param)
+  return season ? { season, ends: null } : undefined
 }
 
 function read(): ActiveSeason | null {
@@ -37,7 +34,7 @@ export function useSeason(): ActiveSeason | null {
   useEffect(() => {
     if (!active) return
     const root = document.documentElement
-    root.dataset.season = active.highlight ? "christmas" : active.season.id
+    root.dataset.season = active.season.id
     return () => { delete root.dataset.season }
   }, [active])
   return active

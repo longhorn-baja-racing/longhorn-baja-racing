@@ -1,10 +1,7 @@
-import type { SeasonId } from "@/lib/seasons"
-
 /*
-  Lightweight 2D particle layer for seasonal decorations: a handful of leaves
-  or snowflakes drawn on one fixed canvas. A few dozen
-  particles per frame, paused while the tab is hidden, and never started under
-  prefers-reduced-motion.
+  Lightweight 2D particle layer for the October decoration: a handful of
+  falling leaves drawn on one fixed canvas. A few dozen particles per frame,
+  paused while the tab is hidden, and never started under prefers-reduced-motion.
 */
 
 type Particle = {
@@ -25,19 +22,15 @@ type Particle = {
   ambient: boolean
 }
 
-const palettes: Record<SeasonId, string[]> = {
-  autumn: ["#e6a43a", "#d9822b", "#c8571a", "#b54212", "#8e3617"],
-  winter: ["#ffffff", "#f4f1ec", "#dfe9ff"],
-}
-
-const ambientCount: Record<SeasonId, number> = { autumn: 9, winter: 46 }
+const palette = ["#e6a43a", "#d9822b", "#c8571a", "#b54212", "#8e3617"]
+const AMBIENT = 9
 
 // Maple-style leaf outline in a unit box centered on the origin.
 const LEAF: [number, number][] = [[0, -0.5], [0.1, -0.25], [0.34, -0.38], [0.28, -0.11], [0.5, -0.08], [0.3, 0.13], [0.4, 0.28], [0.07, 0.35], [-0.01, 0.5], [-0.06, 0.34], [-0.38, 0.3], [-0.28, 0.1], [-0.5, -0.1], [-0.22, -0.11], [-0.33, -0.35], [-0.08, -0.24]]
 
 export type ParticleLayer = { burst: (x: number, y: number, count?: number) => void; dispose: () => void }
 
-export function createParticles(canvas: HTMLCanvasElement, season: SeasonId): ParticleLayer {
+export function createLeaves(canvas: HTMLCanvasElement): ParticleLayer {
   const ctx = canvas.getContext("2d")!
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
   let w = 0, h = 0
@@ -53,24 +46,22 @@ export function createParticles(canvas: HTMLCanvasElement, season: SeasonId): Pa
   const leaf = new Path2D()
   LEAF.forEach(([x, y], i) => (i ? leaf.lineTo(x, y) : leaf.moveTo(x, y)))
   leaf.closePath()
-  const palette = palettes[season]
   const pick = () => palette[Math.floor(Math.random() * palette.length)]
   const particles: Particle[] = []
 
   const spawn = (ambient: boolean, x?: number, y?: number): Particle => {
-    const snow = season === "winter"
-    const size = snow ? 1.2 + Math.random() * 2.4 : 14 + Math.random() * 12
+    const size = 14 + Math.random() * 12
     return {
       x: x ?? Math.random() * w,
       y: y ?? -30 - Math.random() * h * (ambient ? 1 : 0.1),
       vx: (Math.random() - 0.5) * (ambient ? 14 : 120),
-      vy: snow ? 22 + Math.random() * 30 : 34 + Math.random() * 36,
+      vy: 34 + Math.random() * 36,
       size,
       spin: (Math.random() - 0.5) * 2.4,
       angle: Math.random() * Math.PI * 2,
       flip: Math.random() * Math.PI * 2,
       flipSpeed: 1.5 + Math.random() * 2.5,
-      sway: snow ? 10 + Math.random() * 14 : 18 + Math.random() * 30,
+      sway: 18 + Math.random() * 30,
       phase: Math.random() * Math.PI * 2,
       color: pick(),
       life: 0,
@@ -78,7 +69,7 @@ export function createParticles(canvas: HTMLCanvasElement, season: SeasonId): Pa
       ambient,
     }
   }
-  for (let i = 0; i < ambientCount[season]; i++) {
+  for (let i = 0; i < AMBIENT; i++) {
     const p = spawn(true)
     p.y = Math.random() * h
     particles.push(p)
@@ -86,14 +77,6 @@ export function createParticles(canvas: HTMLCanvasElement, season: SeasonId): Pa
 
   const draw = (p: Particle, t: number) => {
     const sx = p.x + Math.sin(t * 0.8 + p.phase) * p.sway
-    if (season === "winter") {
-      ctx.globalAlpha = 0.75
-      ctx.fillStyle = p.color
-      ctx.beginPath()
-      ctx.arc(sx, p.y, p.size, 0, Math.PI * 2)
-      ctx.fill()
-      return
-    }
     ctx.save()
     ctx.translate(sx, p.y)
     ctx.rotate(p.angle)

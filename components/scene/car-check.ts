@@ -52,9 +52,9 @@ function sdCylinder(p: V, a: V, b: V, r: number) {
   const d = Math.max(x, y) < 0 ? -Math.min(x2, y2) : (x > 0 ? x2 : 0) + (y > 0 ? y2 : 0)
   return (Math.sign(d) * Math.sqrt(Math.abs(d))) / baba
 }
-function sdBox(p: V, c: V, size: V, rot?: V) {
-  const q = mulT(rotMatrix(rot), sub(p, c)).map((v, i) => Math.abs(v) - size[i] / 2)
-  return len([Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)]) + Math.min(Math.max(q[0], q[1], q[2]), 0)
+function sdBox(p: V, c: V, size: V, rot?: V, round = 0) {
+  const q = mulT(rotMatrix(rot), sub(p, c)).map((v, i) => Math.abs(v) - size[i] / 2 + round)
+  return len([Math.max(q[0], 0), Math.max(q[1], 0), Math.max(q[2], 0)]) + Math.min(Math.max(q[0], q[1], q[2]), 0) - round
 }
 function sdTorus(p: V, c: V, axis: V, R: number, r: number) {
   const q = sub(p, c), ax = norm(axis)
@@ -95,7 +95,7 @@ export function sdShape(s: Shape, p: V): number {
   switch (s.kind) {
     case "cyl": return sdCylinder(p, s.a, s.b, s.r)
     case "spring": return sdCylinder(p, s.a, s.b, s.r + s.wire)
-    case "box": return sdBox(p, s.c, s.size, s.rot)
+    case "box": return sdBox(p, s.c, s.size, s.rot, s.round)
     case "sphere": return len(sub(p, s.c)) - s.r
     case "torus": return sdTorus(p, s.c, s.axis, s.R, s.r)
     case "tire": return sdLathe(p, s.c, s.axis, s.rIn, s.rOut + KNOB, s.half, 0.035)
@@ -150,6 +150,14 @@ function sampleShape(s: Shape, out: V[]) {
     case "box": {
       const m = rotMatrix(s.rot)
       const [sx, sy, sz] = s.size
+      const r = s.round ?? 0
+      const inner = s.size.map((L) => L / 2 - r)
+      // Grid points on the sharp box, pulled onto the rounded surface at edges and corners.
+      const onSurface = (p: V): V => {
+        if (!r) return p
+        const q = p.map((v, i) => Math.min(inner[i], Math.max(-inner[i], v))) as V
+        return add(q, scale(norm(sub(p, q)), r))
+      }
       const steps = (L: number) => Math.max(2, Math.ceil(L / SPACING) + 1)
       const grid = (fixed: number, value: number) => {
         const axes = [0, 1, 2].filter((k) => k !== fixed)
@@ -159,7 +167,7 @@ function sampleShape(s: Shape, out: V[]) {
           p[fixed] = value
           p[axes[0]] = -s.size[axes[0]] / 2 + (s.size[axes[0]] * i) / (n0 - 1)
           p[axes[1]] = -s.size[axes[1]] / 2 + (s.size[axes[1]] * j) / (n1 - 1)
-          out.push(add(s.c, mul(m, p)))
+          out.push(add(s.c, mul(m, onSurface(p))))
         }
       }
       grid(0, sx / 2); grid(0, -sx / 2); grid(1, sy / 2); grid(1, -sy / 2); grid(2, sz / 2); grid(2, -sz / 2)
