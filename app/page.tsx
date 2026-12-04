@@ -7,6 +7,7 @@ import Members from "@/components/home/members"
 import Merch from "@/components/home/merch"
 import Sponsors from "@/components/home/sponsors"
 import Stage from "@/components/scene/stage"
+import Ticker from "@/components/site/ticker"
 
 export default function Home() {
   return (
@@ -17,6 +18,8 @@ export default function Home() {
         <Hero />
         <About />
         <Machine />
+        {/* Straddles the bottom edge of the pinned stage as the 3D section ends. */}
+        <Ticker />
       </div>
       <Members />
       <Sponsors />

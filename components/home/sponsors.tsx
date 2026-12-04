@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react"
 import Image from "next/image"
 import SectionIntro from "@/components/site/section-intro"
 import { asset, siteConfig } from "@/lib/site"
@@ -9,12 +10,20 @@ const featured = sponsors.filter((s) => featuredTiers.includes(s.tier))
 const tierLabel = (id: SponsorTier) => tiers.find((t) => t.id === id)?.label ?? id
 import Arrow from "@/components/site/arrow"
 
+/**
+ * A tile on the dark sponsor wall: the logo in white, edged in the sponsor's
+ * brand color. On hover the tile turns light and the logo shows in full color.
+ */
 function Logo({ sponsor }: { sponsor: Sponsor }) {
   const src = sponsor.logo.startsWith("http") ? sponsor.logo : asset(`/sponsors/${sponsor.logo}`)
+  const white = sponsor.mono ? asset(`/sponsors/mono/${sponsor.mono}`) : src
+  const whiten = !sponsor.mono && !sponsor.invert
+  const style = { "--brand": sponsor.color, "--logo": `url("${src}")` } as CSSProperties
   const inner = (
     <>
-      <span className="sponsor-logo">
-        <Image src={src} alt={sponsor.name} width={240} height={120} className={sponsor.invert ? "invert" : undefined} />
+      <span className="sponsor-logo" style={style}>
+        <Image src={white} alt={sponsor.name} width={240} height={120} className={whiten ? "sponsor-white sponsor-white--filter" : "sponsor-white"} />
+        <span className={sponsor.invert ? "sponsor-color sponsor-color--invert" : "sponsor-color"} aria-hidden="true" />
       </span>
       <span className="sponsor-name">
         {sponsor.name}
@@ -63,7 +72,7 @@ export default function Sponsors() {
           })}
         </div>
 
-        <div className="sponsor-cta reveal">
+        <div className="sponsor-cta reveal" data-spotlight>
           <div>
             <p className="eyebrow eyebrow--plain">Partner with us</p>
             <p className="sponsor-cta-title">Put your name on the machine.</p>

@@ -19,7 +19,16 @@ export default function Stage() {
     const track = el?.closest<HTMLElement>("[data-scene-track]")
     if (!el || !track) return
     let disposed = false
-    let engine: { dispose: () => void } | null = null
+    let engine: { dispose: () => void; jump: () => void } | null = null
+    // Easter egg: typing the car number sends it over a jump.
+    let typed = ""
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target?.closest("input, textarea, select, [contenteditable]")) return
+      typed = (typed + e.key).slice(-3)
+      if (typed === "185") engine?.jump()
+    }
+    window.addEventListener("keydown", onKey)
     const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
     const lowPower = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || !!nav.connection?.saveData
 
@@ -59,8 +68,15 @@ export default function Stage() {
       if (idle) window.cancelIdleCallback(handle)
       else window.clearTimeout(handle)
       engine?.dispose()
+      window.removeEventListener("keydown", onKey)
     }
   }, [])
+
+  // Lets the page show 3D-only touches (the footer's easter-egg hint).
+  useEffect(() => {
+    document.documentElement.dataset.scene = state
+    return () => { delete document.documentElement.dataset.scene }
+  }, [state])
 
   return (
     <div className="stage" data-state={state} aria-hidden="true">

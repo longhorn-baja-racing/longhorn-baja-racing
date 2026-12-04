@@ -28,7 +28,14 @@ export type EngineOptions = {
   onSlow: () => void
 }
 
-export type Engine = { dispose: () => void }
+export type Engine = {
+  dispose: () => void
+  /** Send the car over a jump (the "185" easter egg). Ignored under reduced motion. */
+  jump: () => void
+}
+
+/** Length of the easter-egg jump, in seconds. */
+const JUMP = 1.15
 
 const BG = 0x0a0908
 /** Frames skipped while shaders compile, then frames sampled for the speed check. */
@@ -256,6 +263,7 @@ export function createEngine(o: EngineOptions): Engine | null {
   window.addEventListener("scroll", onScroll, { passive: true })
 
   let raf = 0
+  let jumpT = -1
   let running = false
   let last = 0
   let time = 0
@@ -343,7 +351,17 @@ export function createEngine(o: EngineOptions): Engine | null {
 
     const explode = Math.max(cur.explode, (1 - introE) * 0.85)
     const pulse = animating ? 0.75 + 0.25 * Math.sin(time * 3.2) : 1
-    car.root.position.y = explode * 0.22 + (animating ? Math.sin(time * 1.4) * 0.004 * (1 - explode) : 0)
+    // Easter egg: a parabolic hop, nose up off the lip and nose down to land.
+    let lift = 0, pitch = 0
+    if (jumpT >= 0) {
+      jumpT += dt
+      const u = Math.min(1, jumpT / JUMP)
+      lift = 0.42 * 4 * u * (1 - u)
+      pitch = 0.2 * Math.sin(u * Math.PI * 2) * (1 - u * 0.5)
+      if (jumpT >= JUMP) jumpT = -1
+    }
+    car.root.position.y = explode * 0.22 + lift + (animating ? Math.sin(time * 1.4) * 0.004 * (1 - explode) : 0)
+    car.root.rotation.z = pitch
     for (const g of groupKeys) {
       const spec = groupSpec[g]
       const group = car.groups[g]
@@ -351,7 +369,7 @@ export function createEngine(o: EngineOptions): Engine | null {
       const e = explode + pop
       group.object.position.set(spec.explode[0] * e, spec.explode[1] * e, spec.explode[2] * e)
       car.shade(g, cur.lit[g], cur.edge[g] * (cur.xray > 0.5 ? 0.85 : pulse), cur.xray)
-      if (group.wheel && animating) group.wheel.rotation.z -= cur.drive * dt * 9
+      if (group.wheel && animating) group.wheel.rotation.z -= (cur.drive + (jumpT >= 0 ? 2.5 : 0)) * dt * 9
     }
     terrain.uniforms.uTime.value = time
     terrain.uniforms.uFlow.value = flow
@@ -451,6 +469,9 @@ export function createEngine(o: EngineOptions): Engine | null {
   renderer.domElement.addEventListener("webglcontextlost", onLost)
 
   return {
+    jump() {
+      if (!reducedMotion && jumpT < 0) jumpT = 0
+    },
     dispose() {
       disposed = true
       stop()
