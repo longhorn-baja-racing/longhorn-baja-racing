@@ -456,16 +456,14 @@ a.sponsor:hover .sponsor-logo { transform: translateY(-3px); box-shadow: 0 0 0 2
 @keyframes word-in { from { opacity: 0.2; } to { opacity: 1; } }
 
 /* ------------------------------------------------------ seasonal treats */
-/* October: fall leaves. December: snow, plus Christmas touches Dec 18-25. */
+/* October: fall leaves. December 18-25: Christmas lights. */
 .season-strip { position: absolute; left: 0; right: 0; top: calc(100% - 6px); z-index: 1; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
 .season-strip:focus-visible { outline: 2px solid var(--orange-text); outline-offset: -4px; }
 .season-vine { position: absolute; inset: 0 -24px; background-image: var(--garland-image); background-repeat: repeat-x; background-size: 650px 48px; background-position: center top; filter: drop-shadow(0 3px 3px rgb(22 9 0 / 0.7)); animation: season-wind 3.8s ease-in-out infinite alternate; will-change: transform; }
 .site-header[data-scrolled] .season-vine { background-size: 470px 35px; }
 .season-strip:hover .season-vine { filter: brightness(1.15) drop-shadow(0 2px 4px rgb(229 161 59 / 0.35)); }
 @keyframes season-wind { 0% { transform: translate3d(-8px, -3px, 0) rotate(-0.5deg); } 50% { transform: translate3d(2px, 2px, 0) rotate(0.2deg); } 100% { transform: translate3d(9px, 4px, 0) rotate(0.5deg); } }
-.season-strip--winter { height: 26px; top: calc(100% - 2px); }
-.season-drift { position: absolute; inset: 0 0 auto; height: 22px; background-image: var(--drift-image); background-repeat: repeat-x; background-size: 320px 22px; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
-.season-strip--winter:hover .season-drift { filter: brightness(1.05) drop-shadow(0 2px 6px rgb(223 233 255 / 0.45)); }
+.season-strip--christmas { cursor: default; pointer-events: none; }
 .season-lights { position: absolute; inset: 0 0 auto; height: 30px; background-image: var(--wire-image); background-repeat: repeat-x; background-size: calc(100% / 7) 22px; }
 .season-bulb { position: absolute; width: 7px; height: 11px; margin-left: -3.5px; border-radius: 50% 50% 45% 45%; background: var(--bulb); box-shadow: 0 0 10px 2px var(--bulb); animation: twinkle 2.4s ease-in-out infinite alternate; }
 .season-bulb::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #2a2622; }
@@ -484,7 +482,6 @@ a.sponsor:hover .sponsor-logo { transform: translateY(-3px); box-shadow: 0 0 0 2
 html.menu-open .season-strip, html.menu-open .season-hat { visibility: hidden; }
 .season-note { display: inline-flex; align-items: center; gap: 0.55rem; }
 .season-note-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--season-dot, var(--orange-hi)); box-shadow: 0 0 10px var(--season-dot, var(--orange-hi)); }
-[data-season-note="winter"] { --season-dot: #dfe9ff; }
 [data-season-note="christmas"] { --season-dot: #ff3b30; }
 
 /* --------------------------------------------------------- reduced motion */

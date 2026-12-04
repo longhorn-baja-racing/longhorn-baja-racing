@@ -8,36 +8,32 @@ test("every seasonal window lasts a month at most, in leap and common years", ()
     for (const year of [2026, 2027, 2028]) {
       const days = windowDays(season, year)
       assert.ok(days >= 1 && days <= MAX_SEASON_DAYS, season.id + " runs " + days + " days")
-      if (season.highlight) {
-        assert.ok(windowDays(season.highlight, year) <= 8, season.id + " highlight is about a week")
-        assert.ok(windowDays({ start: season.start, end: season.highlight.start }, year) >= 1, "highlight starts inside the season")
-        assert.ok(windowDays({ start: season.highlight.end, end: season.end }, year) >= 1, "highlight ends inside the season")
-      }
     }
   }
 })
 
-test("fall leaves in October, snow in December, Christmas the week before Christmas", () => {
+test("fall leaves in October and Christmas lights the week before Christmas", () => {
   assert.equal(activeSeason(new Date(2026, 8, 30)), null)
   assert.equal(activeSeason(new Date(2026, 9, 1))?.season.id, "autumn")
   assert.equal(activeSeason(new Date(2026, 9, 31))?.season.id, "autumn")
   assert.equal(activeSeason(new Date(2026, 10, 1)), null)
   assert.equal(activeSeason(new Date(2026, 10, 30)), null)
-  assert.equal(activeSeason(new Date(2026, 11, 1))?.season.id, "winter")
-  assert.equal(activeSeason(new Date(2026, 11, 17))?.highlight, false)
-  assert.equal(activeSeason(new Date(2026, 11, 18))?.highlight, true)
-  assert.equal(activeSeason(new Date(2026, 11, 25))?.highlight, true)
-  assert.equal(activeSeason(new Date(2026, 11, 26))?.highlight, false)
-  assert.equal(activeSeason(new Date(2026, 11, 31))?.season.id, "winter")
+  assert.equal(activeSeason(new Date(2026, 11, 1)), null)
+  assert.equal(activeSeason(new Date(2026, 11, 17)), null)
+  assert.equal(activeSeason(new Date(2026, 11, 18))?.season.id, "christmas")
+  assert.equal(activeSeason(new Date(2026, 11, 25))?.season.id, "christmas")
+  assert.equal(activeSeason(new Date(2026, 11, 26)), null)
   assert.equal(activeSeason(new Date(2027, 0, 1)), null)
-  const winter = activeSeason(new Date(2026, 11, 20))!
-  assert.equal(winter.ends?.getMonth(), 11)
-  assert.equal(winter.ends?.getDate(), 31)
+  const christmas = activeSeason(new Date(2026, 11, 20))!
+  assert.equal(christmas.ends?.getMonth(), 11)
+  assert.equal(christmas.ends?.getDate(), 25)
 })
 
-test("every other month is plain", () => {
+test("every other day is plain", () => {
   for (let month = 0; month < 12; month++) {
-    const decorated = activeSeason(new Date(2027, month, 15)) !== null
-    assert.equal(decorated, month === 9 || month === 11, "month " + (month + 1))
+    for (const day of [1, 15, 28]) {
+      const decorated = activeSeason(new Date(2027, month, day)) !== null
+      assert.equal(decorated, month === 9 || (month === 11 && day >= 18 && day <= 25), (month + 1) + "/" + day)
+    }
   }
 })
