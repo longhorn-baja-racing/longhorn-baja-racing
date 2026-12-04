@@ -3,12 +3,13 @@ import { ProductCard } from "@/components/home/merch"
 import PageShell from "@/components/site/page-shell"
 import { products, storeUrl } from "@/lib/merch"
 import Arrow from "@/components/site/arrow"
+import { shareImage, siteConfig } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Merch",
   description: "Shop Longhorn Baja Racing team gear on Printful.",
   alternates: { canonical: "/merch/" },
-  openGraph: { url: "/merch/" },
+  openGraph: { type: "website", url: "/merch/", siteName: siteConfig.name, images: [shareImage] },
 }
 
 export default function Page() {

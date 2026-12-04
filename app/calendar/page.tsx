@@ -1,13 +1,13 @@
 import type { Metadata } from "next"
 import PageShell from "@/components/site/page-shell"
-import { siteConfig } from "@/lib/site"
+import { shareImage, siteConfig } from "@/lib/site"
 import Arrow from "@/components/site/arrow"
 
 export const metadata: Metadata = {
   title: "Calendar",
   description: "Upcoming Longhorn Baja Racing meetings, shop sessions, and team events.",
   alternates: { canonical: "/calendar/" },
-  openGraph: { url: "/calendar/" },
+  openGraph: { type: "website", url: "/calendar/", siteName: siteConfig.name, images: [shareImage] },
 }
 
 export default function CalendarPage() {

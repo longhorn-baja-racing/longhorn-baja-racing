@@ -33,6 +33,11 @@ for (const route of pages) {
   assert.ok(!html.includes("noindex"), route + ": indexable")
   // The home page loads the agenda only on request; the calendar page embeds it.
   assert.equal((html.match(/<iframe[ >]/g) || []).length, route === "calendar" ? 1 : 0, route + ": iframes")
+  // Link previews (Discord, iMessage, Slack) read og:image, and a page's own
+  // openGraph replaces the site-wide one, so every page must list the image.
+  const shareImage = html.match(/<meta property="og:image" content="https:\/\/longhornbajaracing\.com(\/[^"]+)"/)?.[1]
+  assert.ok(shareImage && existsSync(join("out", shareImage)), route + ": og:image " + shareImage)
+  assert.ok(html.includes('<meta property="og:image:width" content="1200"/>') && html.includes('<meta property="og:image:height" content="630"/>'), route + ": og:image is 1200x630")
   checkLocalLinks(route, html)
 }
 
@@ -71,4 +76,5 @@ assert.ok(statSync("public/baja-team-photo-mobile.webp").size < 150000)
 assert.ok(statSync("public/baja-team-photo.webp").size < 500000)
 assert.ok(statSync("public/baja-action-mobile.webp").size < 150000)
 assert.ok(statSync("public/baja-action.webp").size < 350000)
-console.log("Passed: 3 pages, 5 forwarding pages, sections, metadata, local links/assets, sitemap, calendar, lazy 3D, image budgets.")
+assert.ok(statSync("public/og-car.jpg").size < 300000, "share image stays small enough for link previews")
+console.log("Passed: 3 pages, 5 forwarding pages, sections, metadata, local links/assets, sitemap, calendar, lazy 3D, share images, image budgets.")
