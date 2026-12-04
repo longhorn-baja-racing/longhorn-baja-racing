@@ -20,13 +20,13 @@ export type GroupKey = (typeof groupKeys)[number]
 
 export type MatKey =
   | "frame" | "steel" | "alu" | "dark" | "rubber" | "spring" | "shock" | "engine" | "seat"
-  | "glow" | "panel" | "tank" | "board" | "harness" | "red" | "rotor" | "cvt" | "light" | "skid" | "gold"
+  | "glow" | "panel" | "tank" | "board" | "harness" | "red" | "rotor" | "cvt" | "light" | "skid" | "sheet"
 
 export type Shape =
   /** Solid cylinder (tubes, shafts, discs) between two points. */
   | { kind: "cyl"; a: V; b: V; r: number }
-  /** Box with optional rotation (radians, XYZ order). */
-  | { kind: "box"; c: V; size: V; rot?: V }
+  /** Box with optional rotation (radians, XYZ order) and edges rounded to `round`. */
+  | { kind: "box"; c: V; size: V; rot?: V; round?: number }
   | { kind: "sphere"; c: V; r: number }
   /** Ring around `axis` through `c`: major radius R, tube radius r. */
   | { kind: "torus"; c: V; axis: V; R: number; r: number }
@@ -155,7 +155,7 @@ export function buildSpec(): Part[] {
     // Printed livery on the outside, bare sheet on the inside.
     put({ id: `body-${s}`, group: s === "L" ? "bodyL" : "bodyR", mat: "panel", allow: [`sim-rear-${s}`, `rrh-a-${s}`, `pillar-${s}`, `node-*`], shapes: [
       { kind: "panel", t: 0.003, points: pts.map(m), map: sign > 0 ? "livery" : "livery-flip", outward: [0, 0, sign] },
-      { kind: "panel", t: 0.003, points: pts.map(m), outward: [0, 0, -sign], mat: "alu" },
+      { kind: "panel", t: 0.003, points: pts.map(m), outward: [0, 0, -sign], mat: "sheet" },
     ] })
   })
 
@@ -243,18 +243,18 @@ export function buildSpec(): Part[] {
 
   /* --------------------------------------------------------- ergonomics */
   const seatTop = seatX[1] + TUBE2
-  put({ id: "seat-pan", group: "ergonomics", mat: "seat", allow: ["x-seat", "seat-back"], shapes: [{ kind: "box", c: [0.02, seatTop + 0.026, 0], size: [0.4, 0.052, 0.4] }] })
+  put({ id: "seat-pan", group: "ergonomics", mat: "seat", allow: ["x-seat", "seat-back"], shapes: [{ kind: "box", c: [0.02, seatTop + 0.026, 0], size: [0.4, 0.052, 0.4], round: 0.02 }] })
   const backBottom: V = [-0.155, seatTop + 0.03, 0], backTop: V = [-0.2, 0.8, 0]
   const backMid = lerp3(backBottom, backTop, 0.5)
   const backTilt = Math.atan2(backTop[0] - backBottom[0], backTop[1] - backBottom[1])
-  put({ id: "seat-back", group: "ergonomics", mat: "seat", allow: ["seat-pan"], shapes: [{ kind: "box", c: backMid, size: [0.05, len(sub(backTop, backBottom)), 0.4], rot: [0, 0, -backTilt] }] })
+  put({ id: "seat-back", group: "ergonomics", mat: "seat", allow: ["seat-pan"], shapes: [{ kind: "box", c: backMid, size: [0.05, len(sub(backTop, backBottom)), 0.4], rot: [0, 0, -backTilt], round: 0.02 }] })
   put({ id: "seat-belt", group: "ergonomics", mat: "red", allow: ["seat-back", "seat-pan"], shapes: [
     { kind: "box", c: [backTop[0] + 0.03, 0.62, 0.09], size: [0.006, 0.36, 0.045], rot: [0, 0, -backTilt] },
     { kind: "box", c: [backTop[0] + 0.03, 0.62, -0.09], size: [0.006, 0.36, 0.045], rot: [0, 0, -backTilt] },
   ] })
   // Firewall: aluminum sheet against the front of the rear roll hoop's bottom cross.
   const fwX = N.R0[0] + TUBE + 0.0015
-  put({ id: "firewall", group: "ergonomics", mat: "alu", allow: ["x-r0", "logger", "node-R0-*"], shapes: [{ kind: "box", c: [fwX, 0.575, 0], size: [0.003, 0.71, 0.64] }] })
+  put({ id: "firewall", group: "ergonomics", mat: "sheet", allow: ["x-r0", "logger", "node-R0-*"], shapes: [{ kind: "box", c: [fwX, 0.575, 0], size: [0.003, 0.71, 0.64] }] })
   // Steering column (with a U-joint) from the rack's pinion to the wheel.
   const pinion: V = [rackX[0] - 0.005, rackY + 0.012, 0]
   const uj: V = [0.62, 0.5, 0]
@@ -280,7 +280,7 @@ export function buildSpec(): Part[] {
   for (const [id, z] of [["brake", 0.07], ["gas", -0.07]] as const) {
     const base: V = [pedalX[0], pedalX[1], z], top: V = [0.7, 0.43, z]
     tube(`pedal-${id}`, base, top, 0.01, "ergonomics", "steel", { allow: ["x-pedal", `pedal-pad-${id}`, "mc-rod-*"] })
-    put({ id: `pedal-pad-${id}`, group: "ergonomics", mat: "dark", allow: [`pedal-${id}`], shapes: [{ kind: "box", c: top, size: [0.014, 0.08, 0.06], rot: [0, 0, 0.2] }] })
+    put({ id: `pedal-pad-${id}`, group: "ergonomics", mat: "dark", allow: [`pedal-${id}`], shapes: [{ kind: "box", c: top, size: [0.014, 0.08, 0.06], rot: [0, 0, 0.2], round: 0.005 }] })
   }
   for (const dz of [0.035, -0.035]) {
     // Pushrods from the brake pedal arm to the two master cylinders.
@@ -292,10 +292,10 @@ export function buildSpec(): Part[] {
 
   /* ----------------------------------------------------------- powertrain */
   const plateTop = plateFront[1] + TUBE2 + 0.009
-  put({ id: "engine-plate", group: "chassis", mat: "alu", allow: ["x-plate-*", "engine", "gearbox"], shapes: [{ kind: "box", c: [-0.62, plateTop - 0.0045, 0], size: [0.52, 0.009, 0.4] }] })
+  put({ id: "engine-plate", group: "chassis", mat: "sheet", allow: ["x-plate-*", "engine", "gearbox"], shapes: [{ kind: "box", c: [-0.62, plateTop - 0.0045, 0], size: [0.52, 0.009, 0.4] }] })
   const eng = { x: -0.52, w: 0.3, h: 0.28, z0: -0.1, z1: 0.14 }
   const engC: V = [eng.x, plateTop + eng.h / 2, (eng.z0 + eng.z1) / 2]
-  put({ id: "engine", group: "powertrain", mat: "engine", allow: ["engine-plate", "cylinder", "recoil", "carb", "crank", "cyl-fin-*"], shapes: [{ kind: "box", c: engC, size: [eng.w, eng.h, eng.z1 - eng.z0] }] })
+  put({ id: "engine", group: "powertrain", mat: "engine", allow: ["engine-plate", "cylinder", "recoil", "carb", "crank", "cyl-fin-*"], shapes: [{ kind: "box", c: engC, size: [eng.w, eng.h, eng.z1 - eng.z0], round: 0.025 }] })
   const tilt = (25 * Math.PI) / 180
   const cylBase: V = [-0.54, plateTop + eng.h - 0.012, 0.03]
   const cylDir: V = [-Math.sin(tilt), Math.cos(tilt), 0]
@@ -306,9 +306,9 @@ export function buildSpec(): Part[] {
     put({ id: `cyl-fin-${i}`, group: "powertrain", mat: "alu", allow: ["cylinder", "engine", "cyl-fin-*"], shapes: [{ kind: "cyl", a: add(p, scale(cylDir, -0.003)), b: add(p, scale(cylDir, 0.003)), r: 0.102 }] })
   }
   const headC = add(cylTop, scale(cylDir, 0.012))
-  put({ id: "head", group: "powertrain", mat: "alu", allow: ["cylinder", "exhaust", "cyl-fin-*"], shapes: [{ kind: "box", c: headC, size: [0.13, 0.045, 0.13], rot: [0, 0, tilt] }] })
+  put({ id: "head", group: "powertrain", mat: "alu", allow: ["cylinder", "exhaust", "cyl-fin-*"], shapes: [{ kind: "box", c: headC, size: [0.13, 0.045, 0.13], rot: [0, 0, tilt], round: 0.012 }] })
   put({ id: "recoil", group: "powertrain", mat: "dark", allow: ["engine"], shapes: [{ kind: "cyl", a: [-0.5, engC[1], eng.z0 + 0.01], b: [-0.5, engC[1], eng.z0 - 0.05], r: 0.1 }] })
-  put({ id: "carb", group: "powertrain", mat: "alu", allow: ["engine", "air-filter"], shapes: [{ kind: "box", c: [-0.62, 0.46, eng.z0 - 0.025], size: [0.05, 0.05, 0.05] }] })
+  put({ id: "carb", group: "powertrain", mat: "alu", allow: ["engine", "air-filter"], shapes: [{ kind: "box", c: [-0.62, 0.46, eng.z0 - 0.025], size: [0.05, 0.05, 0.05], round: 0.01 }] })
   put({ id: "air-filter", group: "powertrain", mat: "dark", allow: ["carb"], shapes: [{ kind: "cyl", a: [-0.62, 0.46, eng.z0 - 0.045], b: [-0.62, 0.46, eng.z0 - 0.14], r: 0.05 }] })
   const mufflerA: V = [-0.69, 0.62, -0.16], mufflerB: V = [-0.87, 0.62, -0.16]
   tube("exhaust", add(headC, [-0.005, 0.004, -0.045]), add(mufflerA, [-0.012, 0, 0]), 0.016, "powertrain", "steel", { allow: ["head", "muffler", "cylinder"] })
@@ -320,7 +320,7 @@ export function buildSpec(): Part[] {
   // CVT on the engine's left, driving the gearbox input; gearbox drives CV half shafts.
   const gb = { x0: -0.88, x1: -0.7, z: 0.13, h: 0.24 }
   const gbC: V = [(gb.x0 + gb.x1) / 2, plateTop + gb.h / 2, 0]
-  put({ id: "gearbox", group: "powertrain", mat: "engine", allow: ["engine-plate", "gb-input", "halfshaft-*", "cv-in-*"], shapes: [{ kind: "box", c: gbC, size: [gb.x1 - gb.x0, gb.h, gb.z * 2] }] })
+  put({ id: "gearbox", group: "powertrain", mat: "engine", allow: ["engine-plate", "gb-input", "halfshaft-*", "cv-in-*"], shapes: [{ kind: "box", c: gbC, size: [gb.x1 - gb.x0, gb.h, gb.z * 2], round: 0.025 }] })
   const primary: [number, number] = [-0.52, 0.38], secondary: [number, number] = [-0.78, 0.44]
   const cvtZ0 = 0.16, cvtZ1 = 0.235
   put({ id: "cvt", group: "powertrain", mat: "cvt", allow: ["crank", "gb-input"], shapes: [{ kind: "stadium", a: primary, b: secondary, r: 0.105, z0: cvtZ0, z1: cvtZ1 }] })
@@ -338,11 +338,12 @@ export function buildSpec(): Part[] {
 
   /* ---------------------------------------------------------- electronics */
   const dashY = N.F[1] + TUBE + 0.035
-  put({ id: "dash", group: "electronics", mat: "dark", allow: ["x-f", "dash-screen", "kill-switch"], shapes: [{ kind: "box", c: [N.F[0], dashY, 0], size: [0.04, 0.07, 0.16] }] })
+  put({ id: "dash", group: "electronics", mat: "dark", allow: ["x-f", "dash-screen", "kill-switch"], shapes: [{ kind: "box", c: [N.F[0], dashY, 0], size: [0.04, 0.07, 0.16], round: 0.01 }] })
   put({ id: "dash-screen", group: "electronics", mat: "glow", allow: ["dash"], shapes: [{ kind: "box", c: [N.F[0] - 0.021, dashY, 0], size: [0.004, 0.05, 0.12] }] })
   put({ id: "kill-switch", group: "electronics", mat: "red", allow: ["dash"], shapes: [{ kind: "cyl", a: [N.F[0], dashY + 0.03, 0.055], b: [N.F[0], dashY + 0.052, 0.055], r: 0.012 }] })
-  put({ id: "logger", group: "electronics", mat: "board", allow: ["firewall", "harness"], shapes: [{ kind: "box", c: [fwX - 0.0015 - 0.015, 0.87, 0.21], size: [0.03, 0.1, 0.14] }] })
-  put({ id: "brake-light", group: "electronics", mat: "light", allow: ["x-r3"], shapes: [{ kind: "box", c: [N.R3[0], N.R3[1] + TUBE + 0.02, 0], size: [0.03, 0.04, 0.1] }] })
+  put({ id: "logger", group: "electronics", mat: "board", allow: ["firewall", "harness"], shapes: [{ kind: "box", c: [fwX - 0.0015 - 0.015, 0.87, 0.21], size: [0.03, 0.1, 0.14], round: 0.008 }] })
+  // Brake light on the back of the roll hoop's top cross, facing the cars behind.
+  put({ id: "brake-light", group: "electronics", mat: "light", allow: ["x-r3"], shapes: [{ kind: "box", c: [N.R3[0] - TUBE - 0.015, N.R3[1], 0], size: [0.03, 0.04, 0.1], round: 0.008 }] })
   // Wiring harness run along the inside of the frame from the dash to the logger.
   const harnessPts: V[] = [[N.F[0] - 0.01, dashY + 0.01, 0.07], [0.55, 0.9, 0.16], [0.42, 1.08, 0.2], [0.18, 1.22, 0.235], [-0.12, 1.23, 0.25], [-0.29, 1.15, 0.28], [-0.27, 1.0, 0.26], [fwX - 0.02, 0.915, 0.24]]
   put({ id: "harness", group: "electronics", mat: "harness", allow: ["dash", "logger"], shapes: harnessPts.slice(1).map((p, i) => ({ kind: "cyl" as const, a: harnessPts[i], b: p, r: 0.006 })) })

@@ -1,4 +1,5 @@
 import * as THREE from "three"
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 import { buildSpec, groupKeys, type GroupKey, type MatKey, type Shape, type V } from "./car-spec"
 
@@ -6,6 +7,10 @@ import { buildSpec, groupKeys, type GroupKey, type MatKey, type Shape, type V } 
   Turns the checked geometry in car-spec.ts into meshes. Geometry is merged per
   group and material (and per spinning wheel), so the whole car is a few dozen
   draw calls. The spec, not this file, decides where every part goes.
+
+  Tessellation is sized to how big each part appears on screen: the car is
+  never shown closer than about a meter, so thin tubes, coils, and tire tread
+  use few segments and only the large round parts (tires, rims) get many.
 */
 
 export { groupKeys, groupSpec, type GroupKey, type V } from "./car-spec"
@@ -25,14 +30,14 @@ function baseMaterial(key: MatKey, panelMap: THREE.Texture | null): THREE.MeshSt
     case "glow": return m({ color: 0x111111, emissive: 0xff8a2a, emissiveIntensity: 1.6 })
     case "panel": return m({ color: 0xffffff, map: panelMap, metalness: 0.15, roughness: 0.45 })
     case "tank": return m({ color: 0xbf5700, metalness: 0.2, roughness: 0.4 })
-    case "board": return m({ color: 0x0f2c22, emissive: 0x22c55e, emissiveIntensity: 0.35 })
-    case "harness": return m({ color: 0xff8a2a, emissive: 0xff6a13, emissiveIntensity: 0.45 })
+    case "board": return m({ color: 0x23282d, metalness: 0.4, roughness: 0.55 })
+    case "harness": return m({ color: 0x2c2420, roughness: 0.75 })
     case "red": return m({ color: 0xc8261e, metalness: 0.3, roughness: 0.4 })
     case "rotor": return m({ color: 0x8d9196, metalness: 0.9, roughness: 0.22 })
     case "cvt": return m({ color: 0x26292d, metalness: 0.55, roughness: 0.4 })
     case "light": return m({ color: 0x330000, emissive: 0xff2a1a, emissiveIntensity: 1.4 })
-    case "skid": return m({ color: 0x8f959b, metalness: 0.75, roughness: 0.42, side: THREE.DoubleSide })
-    case "gold": return m({ color: 0xc9a227, metalness: 0.8, roughness: 0.3 })
+    case "skid": return m({ color: 0x4a4f55, metalness: 0.3, roughness: 0.85, side: THREE.DoubleSide })
+    case "sheet": return m({ color: 0x33373c, metalness: 0.35, roughness: 0.8 })
   }
 }
 
@@ -83,34 +88,51 @@ function alongAxis(geo: THREE.BufferGeometry, a: V, b: V) {
   return geo.applyMatrix4(m)
 }
 
-const radial = (r: number) => (r < 0.016 ? 10 : r < 0.05 ? 20 : 36)
+/** Sides for a cylinder of radius r: enough that it reads as round at hero size. */
+const radial = (r: number) => (r < 0.012 ? 8 : r < 0.016 ? 10 : r < 0.05 ? 16 : 28)
 
-function shapeGeometry(s: Shape): THREE.BufferGeometry {
+/** Tires and rims are identical at every corner; build each kind once per car and copy it. */
+type WheelCache = Map<string, THREE.BufferGeometry>
+function onAxisAt(geo: THREE.BufferGeometry, axis: V, c: V) {
+  return geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3(axis).normalize())).translate(...c)
+}
+
+function shapeGeometry(s: Shape, cache: WheelCache): THREE.BufferGeometry {
+  if (s.kind === "tire" || s.kind === "rim") {
+    const { c, axis, ...rest } = s
+    const key = JSON.stringify(rest)
+    let geo = cache.get(key)
+    if (!geo) {
+      geo = s.kind === "tire" ? tireGeometry(s) : rimGeometry(s)
+      cache.set(key, geo)
+    }
+    return onAxisAt(geo.clone(), axis, c)
+  }
   switch (s.kind) {
     case "cyl": {
       const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2])
       return alongAxis(new THREE.CylinderGeometry(s.r, s.r, L, radial(s.r)), s.a, s.b)
     }
     case "box": {
-      const geo = new THREE.BoxGeometry(...s.size)
+      const geo = s.round ? new RoundedBoxGeometry(...s.size, 2, s.round) : new THREE.BoxGeometry(...s.size)
       const m = new THREE.Matrix4().compose(v3(s.c), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(s.rot ?? [0, 0, 0]))), new THREE.Vector3(1, 1, 1))
       return geo.applyMatrix4(m)
     }
-    case "sphere": return new THREE.SphereGeometry(s.r, 12, 8).translate(...s.c)
+    case "sphere": return new THREE.SphereGeometry(s.r, 10, 6).translate(...s.c)
     case "torus": {
-      const geo = new THREE.TorusGeometry(s.R, s.r, 10, 48)
+      const geo = new THREE.TorusGeometry(s.R, s.r, 8, 36)
       geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3(s.axis).normalize()))
       return geo.translate(...s.c)
     }
     case "spring": {
       const a = v3(s.a), b = v3(s.b), L = a.distanceTo(b)
       const pts: THREE.Vector3[] = []
-      const n = s.turns * 14
+      const n = s.turns * 10
       for (let i = 0; i <= n; i++) {
         const t = i / n, ang = t * Math.PI * 2 * s.turns
         pts.push(new THREE.Vector3(Math.cos(ang) * s.r, t * L - L / 2, Math.sin(ang) * s.r))
       }
-      return alongAxis(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 2, s.wire, 6), s.a, s.b)
+      return alongAxis(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, s.wire, 5), s.a, s.b)
     }
     case "panel": {
       // Fan of triangles with UVs from the panel's own axes, so the livery reads correctly on each side.
@@ -155,72 +177,72 @@ function shapeGeometry(s: Shape): THREE.BufferGeometry {
       shape.closePath()
       return new THREE.ExtrudeGeometry(shape, { depth: s.z1 - s.z0, bevelEnabled: false, curveSegments: 24 }).translate(0, 0, s.z0)
     }
-    case "tire": {
-      // Squared-off 23 x 7 style carcass, lathed, with staggered tread and shoulder knobs.
-      const { rIn, rOut, half } = s
-      const round = 0.035
-      const prof: THREE.Vector2[] = []
-      const arc = (cx: number, cy: number, a0: number, a1: number) => {
-        for (let i = 0; i <= 6; i++) { const a = a0 + ((a1 - a0) * i) / 6; prof.push(new THREE.Vector2(cx + Math.cos(a) * round, cy + Math.sin(a) * round)) }
+  }
+}
+
+/** Squared-off 23 x 7 style carcass, lathed, with staggered tread and shoulder knobs; around +z at the origin. */
+function tireGeometry(s: Extract<Shape, { kind: "tire" }>) {
+  const { rIn, rOut, half } = s
+  const round = 0.035
+  const prof: THREE.Vector2[] = []
+  const arc = (cx: number, cy: number, a0: number, a1: number) => {
+    for (let i = 0; i <= 6; i++) { const a = a0 + ((a1 - a0) * i) / 6; prof.push(new THREE.Vector2(cx + Math.cos(a) * round, cy + Math.sin(a) * round)) }
+  }
+  prof.push(new THREE.Vector2(rIn, -half + 0.01))
+  arc(rOut - round, -half + round, -Math.PI / 2, 0)
+  arc(rOut - round, half - round, 0, Math.PI / 2)
+  prof.push(new THREE.Vector2(rIn, half - 0.01))
+  const parts: THREE.BufferGeometry[] = [common(new THREE.LatheGeometry(prof, 40).rotateX(Math.PI / 2))]
+  const knobs = 30
+  for (let i = 0; i < knobs; i++) {
+    const t = (i / knobs) * Math.PI * 2
+    for (const side of [-1, 1]) {
+      const stagger = i % 2 ? 0.022 : 0.052
+      const place = (geo: THREE.BufferGeometry, r: number, z: number) => {
+        const m = new THREE.Matrix4().compose(
+          new THREE.Vector3(Math.cos(t) * r, Math.sin(t) * r, z),
+          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), t + Math.PI / 2),
+          new THREE.Vector3(1, 1, 1),
+        )
+        parts.push(common(geo.applyMatrix4(m)))
       }
-      prof.push(new THREE.Vector2(rIn, -half + 0.01))
-      arc(rOut - round, -half + round, -Math.PI / 2, 0)
-      arc(rOut - round, half - round, 0, Math.PI / 2)
-      prof.push(new THREE.Vector2(rIn, half - 0.01))
-      const parts: THREE.BufferGeometry[] = [common(new THREE.LatheGeometry(prof, 56).rotateX(Math.PI / 2))]
-      const knobs = 30
-      for (let i = 0; i < knobs; i++) {
-        const t = (i / knobs) * Math.PI * 2
-        for (const side of [-1, 1]) {
-          const stagger = i % 2 ? 0.022 : 0.052
-          const place = (geo: THREE.BufferGeometry, r: number, z: number) => {
-            const m = new THREE.Matrix4().compose(
-              new THREE.Vector3(Math.cos(t) * r, Math.sin(t) * r, z),
-              new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), t + Math.PI / 2),
-              new THREE.Vector3(1, 1, 1),
-            )
-            parts.push(common(geo.applyMatrix4(m)))
-          }
-          place(new THREE.BoxGeometry(0.046, 0.012, 0.042), rOut + 0.005, stagger * side)
-          if (i % 2 === 0) place(new THREE.BoxGeometry(0.04, 0.03, 0.012), rOut - 0.03, (half - 0.004) * side)
-        }
-      }
-      const geo = mergeGeometries(parts)
-      parts.forEach((g) => g.dispose())
-      geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3(s.axis).normalize()))
-      return geo.translate(...s.c)
-    }
-    case "rim": {
-      // Barrel with bead lips and a drop center, plus a six-spoke face set back from the outer lip.
-      const { r, half, face } = s
-      const t = 0.005
-      const outer: [number, number][] = [[r + 0.006, -half], [r, -half + 0.012], [r - 0.014, -0.025], [r - 0.014, 0.025], [r, half - 0.012], [r + 0.006, half]]
-      const prof = [...outer.map(([x, y]) => new THREE.Vector2(x, y)), ...outer.slice().reverse().map(([x, y]) => new THREE.Vector2(x - t, y))]
-      prof.push(prof[0].clone())
-      const parts: THREE.BufferGeometry[] = [common(new THREE.LatheGeometry(prof, 48).rotateX(Math.PI / 2))]
-      const disc = new THREE.Shape()
-      disc.absarc(0, 0, r - 0.016, 0, Math.PI * 2, false)
-      for (let k = 0; k < 6; k++) {
-        const a0 = (k / 6) * Math.PI * 2 + 0.2, a1 = a0 + Math.PI / 3 - 0.4
-        const hole = new THREE.Path()
-        hole.absarc(0, 0, r - 0.034, a0, a1, false)
-        hole.absarc(0, 0, 0.055, a1, a0, true)
-        hole.closePath()
-        disc.holes.push(hole)
-      }
-      const faceZ = face * (half - 0.03)
-      parts.push(common(new THREE.ExtrudeGeometry(disc, { depth: 0.008, bevelEnabled: false, curveSegments: 20 }).translate(0, 0, faceZ - 0.004)))
-      parts.push(common(new THREE.CylinderGeometry(0.034, 0.034, 0.03, 24).rotateX(Math.PI / 2).translate(0, 0, faceZ + face * 0.012)))
-      for (let k = 0; k < 4; k++) {
-        const a = (k / 4) * Math.PI * 2 + Math.PI / 4
-        parts.push(common(new THREE.CylinderGeometry(0.007, 0.007, 0.018, 8).rotateX(Math.PI / 2).translate(Math.cos(a) * 0.046, Math.sin(a) * 0.046, faceZ + face * 0.008)))
-      }
-      const geo = mergeGeometries(parts)
-      parts.forEach((g) => g.dispose())
-      geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3(s.axis).normalize()))
-      return geo.translate(...s.c)
+      place(new THREE.BoxGeometry(0.046, 0.012, 0.042), rOut + 0.005, stagger * side)
+      if (i % 2 === 0) place(new THREE.BoxGeometry(0.04, 0.03, 0.012), rOut - 0.03, (half - 0.004) * side)
     }
   }
+  const geo = mergeGeometries(parts)
+  parts.forEach((g) => g.dispose())
+  return geo
+}
+
+/** Barrel with bead lips and a drop center, plus a six-spoke face set back from the outer lip; around +z at the origin. */
+function rimGeometry(s: Extract<Shape, { kind: "rim" }>) {
+  const { r, half, face } = s
+  const t = 0.005
+  const outer: [number, number][] = [[r + 0.006, -half], [r, -half + 0.012], [r - 0.014, -0.025], [r - 0.014, 0.025], [r, half - 0.012], [r + 0.006, half]]
+  const prof = [...outer.map(([x, y]) => new THREE.Vector2(x, y)), ...outer.slice().reverse().map(([x, y]) => new THREE.Vector2(x - t, y))]
+  prof.push(prof[0].clone())
+  const parts: THREE.BufferGeometry[] = [common(new THREE.LatheGeometry(prof, 32).rotateX(Math.PI / 2))]
+  const disc = new THREE.Shape()
+  disc.absarc(0, 0, r - 0.016, 0, Math.PI * 2, false)
+  for (let k = 0; k < 6; k++) {
+    const a0 = (k / 6) * Math.PI * 2 + 0.2, a1 = a0 + Math.PI / 3 - 0.4
+    const hole = new THREE.Path()
+    hole.absarc(0, 0, r - 0.034, a0, a1, false)
+    hole.absarc(0, 0, 0.055, a1, a0, true)
+    hole.closePath()
+    disc.holes.push(hole)
+  }
+  const faceZ = face * (half - 0.03)
+  parts.push(common(new THREE.ExtrudeGeometry(disc, { depth: 0.008, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, faceZ - 0.004)))
+  parts.push(common(new THREE.CylinderGeometry(0.034, 0.034, 0.03, 16).rotateX(Math.PI / 2).translate(0, 0, faceZ + face * 0.012)))
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + Math.PI / 4
+    parts.push(common(new THREE.CylinderGeometry(0.007, 0.007, 0.018, 6).rotateX(Math.PI / 2).translate(Math.cos(a) * 0.046, Math.sin(a) * 0.046, faceZ + face * 0.008)))
+  }
+  const geo = mergeGeometries(parts)
+  parts.forEach((g) => g.dispose())
+  return geo
 }
 
 export type CarGroup = {
@@ -228,6 +250,8 @@ export type CarGroup = {
   object: THREE.Group
   materials: { mat: THREE.MeshStandardMaterial; color: THREE.Color; emissive: number }[]
   edges: THREE.LineBasicMaterial
+  /** Every outline in the group, hidden while the edges are faded out. */
+  lines: THREE.LineSegments[]
   wheel?: THREE.Group
 }
 
@@ -248,11 +272,12 @@ export function buildCar(edgeColor: THREE.ColorRepresentation = 0xff8a2a): Car {
   const disposables: { dispose: () => void }[] = [panelMap]
   const root = new THREE.Group()
   const groups = {} as Record<GroupKey, CarGroup>
+  const wheelCache: WheelCache = new Map()
 
   for (const key of groupKeys) {
     const object = new THREE.Group()
     const edges = new THREE.LineBasicMaterial({ color: edgeColor, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
-    const group: CarGroup = { key, object, materials: [], edges }
+    const group: CarGroup = { key, object, materials: [], edges, lines: [] }
     const mats = new Map<MatKey, THREE.MeshStandardMaterial>()
     const matFor = (k: MatKey) => {
       let mat = mats.get(k)
@@ -279,7 +304,7 @@ export function buildCar(edgeColor: THREE.ColorRepresentation = 0xff8a2a): Car {
         const mat = (shape.kind === "panel" && shape.mat) || part.mat
         if (!byMat.has(mat)) byMat.set(mat, { solid: [], outline: [] })
         const bucket = byMat.get(mat)!
-        let geo = shapeGeometry(shape)
+        let geo = shapeGeometry(shape, wheelCache)
         if (part.spin) geo = geo.translate(-part.spin[0], -part.spin[1], -part.spin[2])
         geo = common(geo)
         bucket.solid.push(geo)
@@ -306,7 +331,9 @@ export function buildCar(edgeColor: THREE.ColorRepresentation = 0xff8a2a): Car {
         if (outline) {
           const e = new THREE.EdgesGeometry(outline, 28)
           outline.dispose()
-          parent.add(new THREE.LineSegments(e, edges))
+          const line = new THREE.LineSegments(e, edges)
+          group.lines.push(line)
+          parent.add(line)
           disposables.push(e)
         }
       }
@@ -314,13 +341,17 @@ export function buildCar(edgeColor: THREE.ColorRepresentation = 0xff8a2a): Car {
     if (sticks.length) {
       const g = new THREE.BufferGeometry()
       g.setAttribute("position", new THREE.Float32BufferAttribute(sticks, 3))
-      object.add(new THREE.LineSegments(g, edges))
+      const line = new THREE.LineSegments(g, edges)
+      group.lines.push(line)
+      object.add(line)
       disposables.push(g)
     }
     disposables.push(edges)
     root.add(object)
     groups[key] = group
   }
+
+  wheelCache.forEach((g) => g.dispose())
 
   const xrayColor = new THREE.Color(0x0d0c0b)
   const tmp = new THREE.Color()
@@ -336,7 +367,10 @@ export function buildCar(edgeColor: THREE.ColorRepresentation = 0xff8a2a): Car {
         m.mat.emissiveIntensity = m.emissive * dim * (1 - xray * 0.8)
         m.mat.envMapIntensity = dim * (1 - xray * 0.9)
       }
-      g.edges.opacity = Math.min(1, edgeAmount)
+      const opacity = Math.min(1, edgeAmount)
+      g.edges.opacity = opacity
+      // Fully faded lines still cost a draw call each; hide them instead.
+      for (const line of g.lines) line.visible = opacity > 0.004
     },
     dispose() {
       disposables.forEach((d) => d.dispose())
