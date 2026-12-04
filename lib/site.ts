@@ -14,7 +14,7 @@ export const siteConfig = {
   location: "Austin, Texas",
   university: "The University of Texas at Austin",
   logo: "/favicon.png",
-  socialImage: "/baja-team-photo.jpg",
+  socialImage: "/og-car.jpg",
   socialLinks: [
     "https://github.com/longhorn-baja-racing",
     "https://www.instagram.com/longhornbajaracing/",
@@ -47,3 +47,15 @@ export type SectionId = (typeof sections)[number]["id"]
 
 /** Prefix a public/ path with the GitHub Pages base path. */
 export const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH || ""}${path}`
+
+/**
+ * Link preview image (Discord, iMessage, Slack, and so on): 1200x630, cropped
+ * from baja-action.jpg. A page that sets its own `openGraph` replaces the
+ * site-wide one, so it must list this image again.
+ */
+export const shareImage = {
+  url: siteConfig.socialImage,
+  width: 1200,
+  height: 630,
+  alt: "Longhorn Baja Racing car number 185 airborne over a dirt jump at competition",
+}

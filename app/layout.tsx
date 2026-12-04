@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { siteConfig } from "@/lib/site"
+import { shareImage, siteConfig } from "@/lib/site"
 import Nav from "@/components/site/nav"
 import Footer from "@/components/site/footer"
 
@@ -34,14 +34,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: siteConfig.title,
     description: siteConfig.description,
-    images: [
-      {
-        url: siteConfig.socialImage,
-        width: 6060,
-        height: 4040,
-        alt: "Longhorn Baja Racing team at The University of Texas at Austin",
-      },
-    ],
+    images: [shareImage],
   },
   twitter: {
     card: "summary_large_image",
