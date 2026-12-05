@@ -1,6 +1,7 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { shareImage, siteConfig } from "@/lib/site"
+import { contact } from "@/lib/contact"
 import Nav from "@/components/site/nav"
 import Footer from "@/components/site/footer"
 import Spotlight from "@/components/site/spotlight"
@@ -76,7 +77,7 @@ const organizationJsonLd = {
   logo: `${siteConfig.url}${siteConfig.logo}`,
   image: `${siteConfig.url}${siteConfig.socialImage}`,
   description: siteConfig.description,
-  email: siteConfig.email,
+  email: contact.email,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Austin",
@@ -88,7 +89,7 @@ const organizationJsonLd = {
     name: siteConfig.university,
     url: "https://www.utexas.edu/",
   },
-  sameAs: siteConfig.socialLinks,
+  sameAs: contact.socials.map((s) => s.href),
   knowsAbout: [
     "Baja SAE",
     "Off-road vehicle design",
@@ -115,7 +116,7 @@ export default function RootLayout({
             __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        <Nav />
+        <Nav applyUrl={contact.applyUrl} />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
         <Spotlight />

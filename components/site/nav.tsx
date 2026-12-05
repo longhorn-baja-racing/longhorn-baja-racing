@@ -10,7 +10,8 @@ import { asset, sections, siteConfig } from "@/lib/site"
 import { isHomePath, scrollToSection } from "./scroll"
 import Arrow from "./arrow"
 
-export default function Nav() {
+/** `applyUrl` comes from the server (it may be set in the LBR Hub). */
+export default function Nav({ applyUrl = siteConfig.applyUrl }: { applyUrl?: string }) {
   const pathname = usePathname()
   const home = isHomePath(pathname)
   const [open, setOpen] = useState(false)
@@ -89,7 +90,7 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <a className="nav-cta" href={siteConfig.applyUrl} target="_blank" rel="noopener noreferrer">
+          <a className="nav-cta" href={applyUrl} target="_blank" rel="noopener noreferrer">
             Apply now <Arrow />
           </a>
         </nav>

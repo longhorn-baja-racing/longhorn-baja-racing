@@ -1,5 +1,8 @@
 import { type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
+import { contact } from "../lib/contact"
+import { leads } from "../lib/members"
+import { sponsors } from "../lib/sponsors"
 import { expect, test } from "./fixtures"
 
 // Seasonal decorations depend on the date; these tests turn them off and
@@ -50,10 +53,13 @@ test("home keeps every former page as a section", async ({ page }) => {
   await expect(main).toContainText("hands-on, student-led engineering team")
   await expect(main).toContainText("We aim to give hands-on engineering experience")
   await expect(main).toContainText("meaningful opportunities to get involved in motorsports")
-  await expect(page.locator(".lead")).toHaveCount(17)
-  await expect(page.locator(".lead-name").first()).toHaveText("Yash Tate")
-  await expect(page.locator("#sponsors").getByRole("img")).toHaveCount(14)
-  await expect(page.getByRole("link", { name: /Walker Department of Mechanical Engineering/ })).toHaveAttribute("href", "https://www.me.utexas.edu")
+  // Leads and sponsors may come from the LBR Hub at build time, so compare with
+  // the same data the build used instead of fixed names and counts.
+  await expect(page.locator(".lead")).toHaveCount(leads.length)
+  await expect(page.locator(".lead-name").first()).toHaveText(leads.find((l) => l.leadership)?.name ?? leads[0].name)
+  await expect(page.locator("#sponsors").getByRole("img")).toHaveCount(sponsors.length)
+  const linked = sponsors.find((s) => s.url)
+  if (linked) await expect(page.locator("#sponsors").getByRole("link", { name: linked.name }).first()).toHaveAttribute("href", linked.url!)
 })
 
 test("navigation scrolls to sections and marks the current one", async ({ page, isMobile }) => {
@@ -193,9 +199,9 @@ test("old #team links land on the subteams", async ({ page }) => {
 
 test("application and sponsorship links stay usable", async ({ page }) => {
   await page.goto("/" + off)
-  for (const name of ["Apply to Longhorn Baja", "Join the Team"]) await expect(page.getByRole("link", { name })).toHaveAttribute("href", "https://join.longhornbajaracing.com")
-  await expect(page.locator(".nav-cta")).toHaveAttribute("href", "https://join.longhornbajaracing.com")
-  await expect(page.getByRole("main").getByRole("link", { name: "longhornbaja@gmail.com", exact: true })).toHaveAttribute("href", "mailto:longhornbaja@gmail.com")
-  await expect(page.getByRole("link", { name: "View sponsorship information" })).toHaveAttribute("href", "https://drive.google.com/file/d/1RUknYrIfWhk4B-6uqn1mqxKWQ1dn5JYZ/view?usp=sharing")
-  await expect(page.getByRole("link", { name: "Become a Sponsor" }).first()).toHaveAttribute("href", "https://drive.google.com/file/d/1RUknYrIfWhk4B-6uqn1mqxKWQ1dn5JYZ/view?usp=sharing")
+  for (const name of ["Apply to Longhorn Baja", "Join the Team"]) await expect(page.getByRole("link", { name })).toHaveAttribute("href", contact.applyUrl)
+  await expect(page.locator(".nav-cta")).toHaveAttribute("href", contact.applyUrl)
+  await expect(page.getByRole("main").getByRole("link", { name: contact.email, exact: true })).toHaveAttribute("href", `mailto:${contact.email}`)
+  await expect(page.getByRole("link", { name: "View sponsorship information" })).toHaveAttribute("href", contact.sponsorUrl)
+  await expect(page.getByRole("link", { name: "Become a Sponsor" }).first()).toHaveAttribute("href", contact.sponsorUrl)
 })

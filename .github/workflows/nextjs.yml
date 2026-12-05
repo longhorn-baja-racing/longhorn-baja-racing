@@ -24,6 +24,9 @@ jobs:
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
+      # Where the build gets leads, sponsors, and contact details (see docs/HUB-CONTENT.md).
+      # Empty uses the default hub URL in scripts/hub-content.mjs.
+      HUB_CONTENT_URL: ${{ vars.HUB_CONTENT_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

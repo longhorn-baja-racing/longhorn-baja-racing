@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/site"
+import { contact } from "@/lib/contact"
 import ScrollCue from "./scroll-cue"
 import Arrow from "@/components/site/arrow"
 
@@ -17,10 +17,10 @@ export default function Hero() {
           Hands-on engineering and off-road racing. Join a team building a single-seat vehicle to compete at Baja SAE.
         </p>
         <div className="hero-actions">
-          <a className="button button--primary" href={siteConfig.applyUrl} target="_blank" rel="noopener noreferrer">
+          <a className="button button--primary" href={contact.applyUrl} target="_blank" rel="noopener noreferrer">
             Join the Team <Arrow />
           </a>
-          <a className="button button--ghost" href={siteConfig.sponsorUrl} target="_blank" rel="noopener noreferrer">
+          <a className="button button--ghost" href={contact.sponsorUrl} target="_blank" rel="noopener noreferrer">
             Become a Sponsor
           </a>
         </div>

@@ -1,3 +1,5 @@
+import { hubContent } from "./hub-content"
+
 // Team leads shown in the Members section. Image paths are under public/ and
 // do not include the base path. `focus` is the CSS object-position used when a
 // photo is cropped to the portrait frame (wide shots need to aim at the face).
@@ -11,7 +13,11 @@ export type Lead = {
   leadership?: boolean
 }
 
-export const leads: readonly Lead[] = [
+/**
+ * Committed defaults, used when the build could not get content from the LBR Hub
+ * (see lib/hub-content.ts). Leads are normally edited in the hub.
+ */
+export const defaultLeads: readonly Lead[] = [
   { name: "Yash Tate", role: "Co-Captain and Powertrain Lead", image: "/members/yashtate.jpg", focus: "50% 30%", leadership: true },
   { name: "Retvin Pant", role: "Co-Captain and Dynamics Lead", image: "/members/retvinpant.webp", focus: "47% 40%", leadership: true },
   { name: "Jestin Castillo", role: "Co-Vice Captain and Ergonomics Lead", image: "/members/jestincastillo.jpg", focus: "50% 30%", leadership: true },
@@ -30,6 +36,17 @@ export const leads: readonly Lead[] = [
   { name: "Shreesh Joshi", role: "Corporate Relations Lead" },
   { name: "Shreya Lokhande", role: "Public Relations Lead", image: "/members/shreyalokhande.jpg", focus: "50% 30%" },
 ]
+
+/** Leads in display order: from the hub when available, else the defaults. */
+export const leads: readonly Lead[] = hubContent
+  ? hubContent.leads.map((l) => ({
+      name: l.name,
+      role: l.role,
+      image: l.image ?? undefined,
+      focus: l.focus ?? undefined,
+      leadership: l.leadership,
+    }))
+  : defaultLeads
 
 export function initials(name: string) {
   const parts = name.split(" ").filter(Boolean)

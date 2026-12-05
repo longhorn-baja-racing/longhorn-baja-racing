@@ -9,6 +9,9 @@ The University of Texas at Austin Baja SAE Team Official Website
 - `/merch/` (full catalog) and `/calendar/` (full agenda) are standalone pages.
 - Content lives in `lib/`: `site.ts` (links, email, sections), `subteams.ts`, `members.ts`,
   `sponsors.ts`, and `merch.ts`. Edit those files to update the site.
+- Team leads (names, roles, photos), sponsors (tiers, order, logos), and contact details are
+  normally edited in the LBR Hub. Each build pulls the latest published version, and the
+  values in `lib/` are only the fallback. See [docs/HUB-CONTENT.md](docs/HUB-CONTENT.md).
 
 ### 3D scene
 

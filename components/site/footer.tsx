@@ -1,13 +1,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import SeasonNote from "@/components/seasonal/season-note"
-import { asset, sections, siteConfig } from "@/lib/site"
-
-const socials = [
-  { label: "Instagram", href: "https://www.instagram.com/longhornbajaracing/" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/longhorn-baja-racing/" },
-  { label: "GitHub", href: "https://github.com/longhorn-baja-racing" },
-]
+import { contact } from "@/lib/contact"
+import { asset, sections } from "@/lib/site"
 
 export default function Footer() {
   return (
@@ -16,7 +11,7 @@ export default function Footer() {
         <div className="footer-brand">
           <Image src={asset("/lbr-logo-caption.svg")} alt="Longhorn Baja Racing" width={176} height={65} />
           <p className="footer-tagline">Student-built off-road engineering at The University of Texas at Austin.</p>
-          <a className="footer-email" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          <a className="footer-email" href={`mailto:${contact.email}`}>{contact.email}</a>
         </div>
         <nav aria-label="Footer" className="footer-links">
           <p className="footer-heading">Explore</p>
@@ -31,14 +26,14 @@ export default function Footer() {
           <ul>
             <li><Link href="/calendar/" prefetch={false}>Team calendar</Link></li>
             <li><Link href="/merch/" prefetch={false}>Full merch catalog</Link></li>
-            <li><a href={siteConfig.sponsorUrl} target="_blank" rel="noopener noreferrer">Sponsorship packet</a></li>
-            <li><a href={siteConfig.applyUrl} target="_blank" rel="noopener noreferrer">Team application</a></li>
+            <li><a href={contact.sponsorUrl} target="_blank" rel="noopener noreferrer">Sponsorship packet</a></li>
+            <li><a href={contact.applyUrl} target="_blank" rel="noopener noreferrer">Team application</a></li>
           </ul>
         </div>
         <div className="footer-links">
           <p className="footer-heading">Follow</p>
           <ul>
-            {socials.map((s) => (
+            {contact.socials.map((s) => (
               <li key={s.label}><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
             ))}
           </ul>

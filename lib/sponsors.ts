@@ -1,3 +1,5 @@
+import { hubContent } from "./hub-content"
+
 // Sponsors and partner organizations, grouped by tier in display order.
 // Local logos live in public/sponsors/; remote logos must use a host allowed in next.config.ts.
 //
@@ -10,10 +12,11 @@ export type SponsorTier = "title" | "gold" | "bronze" | "general" | "partner"
 
 export type Sponsor = {
   name: string
+  /** File in public/sponsors/, a path under public/ starting with "/", or a full URL. */
   logo: string
   tier: SponsorTier
   url?: string
-  /** File in public/sponsors/mono/: the logo in white on transparent. */
+  /** File in public/sponsors/mono/ (or a path under public/ starting with "/"): the logo in white on transparent. */
   mono?: string
   /** Brand color for the tile's edge and glow (taken from the logo). */
   color: string
@@ -29,7 +32,11 @@ export const tiers: { id: SponsorTier; label: string }[] = [
   { id: "partner", label: "Partner Organizations" },
 ]
 
-export const sponsors: readonly Sponsor[] = [
+/**
+ * Committed defaults, used when the build could not get content from the LBR Hub
+ * (see lib/hub-content.ts). Sponsors are normally edited in the hub.
+ */
+export const defaultSponsors: readonly Sponsor[] = [
   { name: "Renesas", logo: "renesas.avif", tier: "title", url: "https://www.renesas.com/en", mono: "renesas.png", color: "#3b52c4" },
   { name: "Rally Ready", logo: "rallyready.jpg", tier: "gold", url: "https://rallyready.com", mono: "rallyready.png", color: "#f0a30a" },
   { name: "Walker Department of Mechanical Engineering", logo: "walker_department.svg", tier: "bronze", url: "https://www.me.utexas.edu", mono: "walker_department.png", color: "#bf5700" },
@@ -45,3 +52,22 @@ export const sponsors: readonly Sponsor[] = [
   { name: "Longhorn Sim Racing", logo: "https://www.longhornsimracing.org/brand/logos/white_logo2.png", tier: "partner", url: "https://www.longhornsimracing.org", invert: true, color: "#bf5700" },
   { name: "LCC", logo: "lcc.avif", tier: "partner", url: "https://texaslcc.com", mono: "lcc.png", color: "#8f9fc4" },
 ]
+
+/** Sponsors in display order: from the hub when available, else the defaults. */
+export const sponsors: readonly Sponsor[] = hubContent
+  ? hubContent.sponsors.map((s) => ({
+      name: s.name,
+      logo: s.logo,
+      tier: s.tier,
+      url: s.url ?? undefined,
+      mono: s.logoMono ?? undefined,
+      color: s.color,
+      invert: s.invert || undefined,
+    }))
+  : defaultSponsors
+
+/** Path of a sponsor image under public/ (without the base path), or a full URL. */
+export function sponsorImage(file: string, folder: "/sponsors/" | "/sponsors/mono/"): string {
+  if (/^https?:\/\//.test(file) || file.startsWith("/")) return file
+  return folder + file
+}
