@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react"
 import Image from "next/image"
 import SectionIntro from "@/components/site/section-intro"
-import { asset, siteConfig } from "@/lib/site"
-import { sponsors, tiers, type Sponsor, type SponsorTier } from "@/lib/sponsors"
+import { contact } from "@/lib/contact"
+import { asset } from "@/lib/site"
+import { sponsorImage, sponsors, tiers, type Sponsor, type SponsorTier } from "@/lib/sponsors"
 
 // Title and gold sponsors get the large cards at the top.
 const featuredTiers: SponsorTier[] = ["title", "gold"]
@@ -15,8 +16,9 @@ import Arrow from "@/components/site/arrow"
  * brand color. On hover the tile turns light and the logo shows in full color.
  */
 function Logo({ sponsor }: { sponsor: Sponsor }) {
-  const src = sponsor.logo.startsWith("http") ? sponsor.logo : asset(`/sponsors/${sponsor.logo}`)
-  const white = sponsor.mono ? asset(`/sponsors/mono/${sponsor.mono}`) : src
+  const logo = sponsorImage(sponsor.logo, "/sponsors/")
+  const src = logo.startsWith("http") ? logo : asset(logo)
+  const white = sponsor.mono ? asset(sponsorImage(sponsor.mono, "/sponsors/mono/")) : src
   const whiten = !sponsor.mono && !sponsor.invert
   const style = { "--brand": sponsor.color, "--logo": `url("${src}")` } as CSSProperties
   const inner = (
@@ -79,8 +81,8 @@ export default function Sponsors() {
             <p className="sponsor-cta-text">Questions about the team, sponsorships, or working together? Our sponsorship packet covers how to get involved.</p>
           </div>
           <div className="sponsor-cta-actions">
-            <a className="button button--primary" href={siteConfig.sponsorUrl} target="_blank" rel="noopener noreferrer">Become a Sponsor <Arrow /></a>
-            <a className="button button--ghost" href={`mailto:${siteConfig.email}`}>Email the team</a>
+            <a className="button button--primary" href={contact.sponsorUrl} target="_blank" rel="noopener noreferrer">Become a Sponsor <Arrow /></a>
+            <a className="button button--ghost" href={`mailto:${contact.email}`}>Email the team</a>
           </div>
         </div>
       </div>

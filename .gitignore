@@ -46,3 +46,7 @@ next-env.d.ts
 # hub inputs: plaintext resource links and access codes (never commit)
 /hub/*
 !/hub/resources.example.json
+
+# LBR Hub content fetched at build time (scripts/hub-content.mjs)
+/.hub-content/
+/public/hub-content/
