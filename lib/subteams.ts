@@ -6,12 +6,12 @@ export const subteamIds = [
   "dynamics",
   "chassis",
   "ergonomics",
+  "simval",
+  "manufacturing",
   "electronics",
   "software",
-  "public-relations",
+  "media",
   "business",
-  "corporate-relations",
-  "logistics",
 ] as const
 
 export type SubteamId = (typeof subteamIds)[number]
@@ -24,9 +24,9 @@ export type Subteam = {
   description: string
   /** Longer text shown when the card is expanded. */
   details: string
-  /** Path under public/, without the base path. */
-  image: `/${string}`
-  imageAlt: string
+  /** Photo path under public/, without the base path. Cards without one stay text-only. */
+  image?: `/${string}`
+  imageAlt?: string
   /** Short credit line shown over the image, where the card shows one. */
   caption?: string
   /** Inactive subteams stay typed and referenceable but are hidden from listings. */
@@ -78,6 +78,22 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     caption: "2025-26 car, driver's seat",
     active: true,
   },
+  simval: {
+    title: "SimVal",
+    description: "Simulation and validation: stress analysis, checked against data from the car.",
+    details:
+      "The SimVal Subteam tests parts on the computer before they are built, then checks those simulations " +
+      "against data from the real car, finding the weak spots before the car finds them on the course.",
+    active: true,
+  },
+  manufacturing: {
+    title: "Manufacturing",
+    description: "Machining, cutting, drilling, and welding the parts for the car.",
+    details:
+      "The Manufacturing Subteam turns the other subteams' designs into real metal parts, running the shop's " +
+      "mills, lathes, and welders and making sure every part comes out matching its drawing.",
+    active: true,
+  },
   electronics: {
     title: "Electronics",
     description: "Telemetry, sensors, and electronics.",
@@ -91,7 +107,7 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
   },
   software: {
     title: "Software",
-    description: "Website, data analysis, and simulation.",
+    description: "Firmware, data, and team tools.",
     details:
       "The Software Subteam visualizes live sensor data and captures vehicle telemetry for simulation " +
       "analysis to enhance overall performance for future competition vehicles.",
@@ -100,42 +116,20 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     caption: "Firmware simulator",
     active: true,
   },
-  "public-relations": {
-    title: "Public Relations",
-    description: "Public communications and social media.",
+  media: {
+    title: "Media",
+    description: "Photo, video, social media, and brand.",
     details:
-      "The Public Relations subteam works with our presence on social media, managing " +
-      "our team's LinkedIn and Instagram profiles.",
-    image: "/subteams/pr.jpeg",
-    imageAlt: "Longhorn Baja Racing PR Subteam Image.",
+      "The Media Subteam photographs and films the team, edits it into posts and videos, and keeps everything " +
+      "we publish looking like it came from one team. Media took over from Public Relations.",
     active: true,
   },
   business: {
     title: "Business",
-    description: "Rules compliance, finances, and team operations.",
+    description: "Sponsors, finances, rules compliance, and travel.",
     details:
-      "The Business subteam manages our car's compliance with the SAE rules, finances," +
-      " and involvement with UT Austin.",
-    image: "/subteams/business.jpeg",
-    imageAlt: "Longhorn Baja Racing Business Subteam Image.",
-    active: true,
-  },
-  "corporate-relations": {
-    title: "Corporate Relations",
-    description: "Corporate outreach and sponsorships.",
-    details:
-      "The Corporate Relations subteam manages relationships with other companies, " +
-      "focusing on outreach and sponsorships.",
-    image: "/subteams/cr.jpeg",
-    imageAlt: "Longhorn Baja Racing CR Subteam Image.",
-    active: true,
-  },
-  logistics: {
-    title: "Logistics",
-    description: "Transportation, storage, and event coordination.",
-    details: "The Logistics subteam manages transportation, storage, and event coordination.",
-    image: "/subteams/logistics.jpeg",
-    imageAlt: "Longhorn Baja Racing Logistics Subteam Image.",
+      "The Business Subteam finds the money, manages the budget, keeps the car inside the SAE rules, and gets the " +
+      "car, the tools, and the people to competition. It now covers corporate relations and logistics too.",
     active: true,
   },
 }

@@ -4,10 +4,10 @@ import { asset } from "@/lib/site"
 import { subteams, type SubteamId } from "@/lib/subteams"
 import MachineIndex from "./machine-index"
 
-// Engineering subteams own a part of the car, and their cards show it: photos of
-// the team's own cars, boards, and tools. Operations subteams keep the team
-// running; their cards stay text-only.
-const engineering: readonly SubteamId[] = ["powertrain", "dynamics", "chassis", "ergonomics", "electronics", "software"]
+// Engineering subteams own a part of the car, and their cards show it where a
+// photo exists: the team's own cars, boards, and tools. Operations subteams keep
+// the team running; their cards stay text-only.
+const engineering: readonly SubteamId[] = ["powertrain", "dynamics", "chassis", "ergonomics", "simval", "manufacturing", "electronics", "software"]
 
 const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
 const countWord = (n: number) => words[n] ?? String(n)
@@ -44,9 +44,9 @@ export default function Machine() {
                 <h3 id={`${s.id}-title`} className="step-title">{s.title}</h3>
                 <p className="step-lede">{s.description}</p>
                 <p className="step-body">{s.details}</p>
-                {eng && (
+                {eng && s.image && (
                   <figure className="step-figure">
-                    <Image src={asset(s.image)} alt={s.imageAlt} width={880} height={480} sizes="(max-width: 959px) 92vw, 380px" />
+                    <Image src={asset(s.image)} alt={s.imageAlt ?? ""} width={880} height={480} sizes="(max-width: 959px) 92vw, 380px" />
                     {s.caption && <figcaption>{s.caption}</figcaption>}
                   </figure>
                 )}
