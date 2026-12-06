@@ -4,8 +4,9 @@ import { asset } from "@/lib/site"
 import { subteams, type SubteamId } from "@/lib/subteams"
 import MachineIndex from "./machine-index"
 
-// Engineering subteams own a part of the car, and their artwork is the team's own
-// CAD. Operations subteams keep the team running; their cards stay text-only.
+// Engineering subteams own a part of the car, and their cards show it: photos of
+// the team's own cars, boards, and tools. Operations subteams keep the team
+// running; their cards stay text-only.
 const engineering: readonly SubteamId[] = ["powertrain", "dynamics", "chassis", "ergonomics", "electronics", "software"]
 
 const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
@@ -45,8 +46,8 @@ export default function Machine() {
                 <p className="step-body">{s.details}</p>
                 {eng && (
                   <figure className="step-figure">
-                    <Image src={asset(s.image)} alt={s.imageAlt} width={806} height={700} sizes="(max-width: 640px) 90vw, 420px" />
-                    <figcaption>From the team CAD</figcaption>
+                    <Image src={asset(s.image)} alt={s.imageAlt} width={880} height={480} sizes="(max-width: 959px) 92vw, 380px" />
+                    {s.caption && <figcaption>{s.caption}</figcaption>}
                   </figure>
                 )}
               </article>

@@ -27,6 +27,8 @@ export type Subteam = {
   /** Path under public/, without the base path. */
   image: `/${string}`
   imageAlt: string
+  /** Short credit line shown over the image, where the card shows one. */
+  caption?: string
   /** Inactive subteams stay typed and referenceable but are hidden from listings. */
   active: boolean
 }
@@ -38,8 +40,9 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     details:
       "The Powertrain Subteam is responsible for designing, selecting, and integrating all components that " +
       "transmit power from the engine to the wheels, ensuring optimal performance, reliability, and efficiency.",
-    image: "/subteams/powertrain.avif",
-    imageAlt: "Longhorn Baja Racing Powertrain Subteam Image Design.",
+    image: "/subteams/powertrain.webp",
+    imageAlt: "Engine, CVT, and rear shock on the team's 2025-26 car at competition",
+    caption: "2025-26 car, engine bay",
     active: true,
   },
   dynamics: {
@@ -48,8 +51,9 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     details:
       "The Dynamics Subteam focuses on the development of the vehicle's suspension, steering, and braking " +
       "capabilities, ensuring a safe driving experience for the driver while maximizing control on track.",
-    image: "/subteams/dynamics.avif",
-    imageAlt: "Longhorn Baja Racing Dynamics Subteam Design Image.",
+    image: "/subteams/dynamics.webp",
+    imageAlt: "The team's 2025-26 car climbing a dirt hill with one front wheel in the air",
+    caption: "2025-26 car at competition",
     active: true,
   },
   chassis: {
@@ -58,8 +62,9 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     details:
       "The Chassis Subteam designs, manufactures, and tests the vehicle's frame to ensure it is strong, " +
       "lightweight, and safe.",
-    image: "/subteams/chassis.avif",
-    imageAlt: "Longhorn Baja Racing Chassis Subteam Design Image.",
+    image: "/subteams/chassis.webp",
+    imageAlt: "The team's 2025-26 car and its steel roll cage at sunset",
+    caption: "2025-26 car",
     active: true,
   },
   ergonomics: {
@@ -68,8 +73,9 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     details:
       "The Ergonomics Subteam enhances the driver's comfort and ease of control to produce optimal performance " +
       "without sacrificing safety precautions or reliability.",
-    image: "/subteams/ergonomics.avif",
-    imageAlt: "Longhorn Baja Racing Ergonomics Subteam Design Image.",
+    image: "/subteams/ergonomics.webp",
+    imageAlt: "A driver in the cockpit of the team's 2025-26 car, gloved hands on the steering wheel",
+    caption: "2025-26 car, driver's seat",
     active: true,
   },
   electronics: {
@@ -78,8 +84,9 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     details:
       "The Electronics Subteam gathers information about the vehicle through the use of sensors and " +
       "ensures driver safety with brake lights and kill switches.",
-    image: "/subteams/electronics.avif",
-    imageAlt: "Longhorn Baja Racing Electronics Subteam Image.",
+    image: "/subteams/electronics.webp",
+    imageAlt: "Render of the team's 2026-27 powertrain sensor circuit board",
+    caption: "2026-27 powertrain board",
     active: true,
   },
   software: {
@@ -88,8 +95,9 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     details:
       "The Software Subteam visualizes live sensor data and captures vehicle telemetry for simulation " +
       "analysis to enhance overall performance for future competition vehicles.",
-    image: "/subteams/software.avif",
-    imageAlt: "Longhorn Baja Racing Software Subteam Image.",
+    image: "/subteams/software.webp",
+    imageAlt: "The team's firmware simulator showing every circuit board on the car running and talking over the CAN bus",
+    caption: "Firmware simulator",
     active: true,
   },
   "public-relations": {

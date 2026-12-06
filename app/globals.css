@@ -309,9 +309,16 @@ main { display: block; min-height: 60vh; outline: none; }
 .step-title { margin: 0; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 760; font-variation-settings: "wdth" 118; line-height: 0.95; letter-spacing: -0.035em; }
 .step-lede { margin: 0.9rem 0 0; font-size: 1.1rem; font-weight: 560; color: var(--text); }
 .step-body { margin: 0.75rem 0 0; font-size: 0.98rem; line-height: 1.65; color: var(--text-2); }
-.step-figure { position: relative; margin: 1.4rem 0 0; overflow: hidden; border-radius: 14px; background: var(--paper); }
-.step-figure img { width: 100%; height: 150px; object-fit: contain; padding: 0.75rem 0.75rem 1.6rem; mix-blend-mode: multiply; }
-.step-figure figcaption { position: absolute; left: 0.8rem; bottom: 0.55rem; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: #5a5249; }
+/* Full-bleed photo that sinks into the card: a soft fade at the bottom carries
+   the caption, and a hairline inset edge stands in for a hard frame. */
+.step-figure { position: relative; margin: 1.4rem 0 0; overflow: hidden; border-radius: 14px; background: var(--panel); isolation: isolate; }
+.step-figure img { display: block; width: 100%; height: auto; aspect-ratio: 11 / 6; object-fit: cover; transition: transform 0.8s var(--ease); }
+.step-figure::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(to top, rgb(14 12 10 / 0.88), rgb(14 12 10 / 0.25) 38%, transparent 60%); box-shadow: inset 0 0 0 1px var(--line-strong); pointer-events: none; }
+.step-figure figcaption { position: absolute; z-index: 1; left: 0.85rem; right: 0.85rem; bottom: 0.65rem; display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); text-shadow: 0 1px 6px rgb(0 0 0 / 0.6); }
+.step-figure figcaption::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 2px; background: var(--orange-hi); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .step-card:hover .step-figure img { transform: scale(1.04); }
+}
 .machine-index { display: none; }
 @media (min-width: 1100px) {
   .machine-index { position: absolute; top: 100vh; top: 100svh; bottom: 20vh; right: var(--gutter); display: block; }
@@ -329,7 +336,7 @@ main { display: block; min-height: 60vh; outline: none; }
   .machine-intro .section-intro { padding: 1.5rem; border-radius: 22px; background: rgb(14 12 10 / 0.86); }
   .step { align-items: flex-end; padding-bottom: 6vh; }
   .step-card { width: 100%; background: rgb(14 12 10 / 0.92); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .step-figure img { height: 110px; }
+  .step-figure img { aspect-ratio: auto; height: 132px; }
 }
 
 /* ----------------------------------------------------------------- members */
@@ -342,11 +349,10 @@ main { display: block; min-height: 60vh; outline: none; }
 @media (min-width: 960px) { .leads { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .leads { grid-template-columns: repeat(6, minmax(0, 1fr)); } .leads--featured { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .lead-photo { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 14px; background: var(--panel); }
-.lead-photo img { object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(0.92); transition: filter 0.5s var(--ease), transform 0.7s var(--ease); }
-.lead:hover .lead-photo img { filter: none; transform: scale(1.04); }
+.lead-photo img { object-fit: cover; transition: transform 0.7s var(--ease); }
+.lead:hover .lead-photo img { transform: scale(1.04); }
 .lead-photo::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--logo-gradient); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
 .lead:hover .lead-photo::after { transform: none; }
-@media (hover: none) { .lead-photo img { filter: none; } }
 .lead-monogram {
   position: absolute; inset: 0; display: grid; place-items: center;
   background: repeating-radial-gradient(circle at 70% 120%, transparent 0 14px, rgb(255 236 214 / 0.05) 14px 15px), var(--panel);
