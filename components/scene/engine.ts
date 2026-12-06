@@ -1,6 +1,6 @@
 import * as THREE from "three"
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js"
-import { buildCar, groupKeys, groupSpec, type GroupKey } from "./car"
+import { groupKeys, groupSpec, loadCar, type Car, type GroupKey } from "./car"
 import { createDust, createTerrain } from "./environment"
 import { shots, type Shot } from "./shots"
 
@@ -198,8 +198,8 @@ export function createEngine(o: EngineOptions): Engine | null {
   scene.add(key, rim, fill)
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 60)
-  const car = buildCar()
-  scene.add(car.root)
+  // The car model loads in the background; the loop starts once it is in the scene.
+  let car: Car | null = null
   const terrain = createTerrain()
   scene.add(terrain.mesh)
   const dust = createDust(lowPower ? 200 : 520)
@@ -280,6 +280,7 @@ export function createEngine(o: EngineOptions): Engine | null {
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
+    if (!car) return
     const interval = last ? now - last : 0
     const dt = Math.min(0.05, last ? interval / 1000 : 0.016)
     last = now
@@ -383,7 +384,7 @@ export function createEngine(o: EngineOptions): Engine | null {
       const focus = cur.focus
       const strength = focus ? cur.edge[focus] * (1 - cur.xray) : 0
       if (focus && strength > 0.05 && cur.label) {
-        const a = groupSpec[focus].anchor
+        const a = car.anchors[focus]
         v.set(a[0], a[1], a[2]).add(car.groups[focus].object.position).add(car.root.position).project(camera)
         const x = (v.x * 0.5 + 0.5) * width
         const y = (-v.y * 0.5 + 0.5) * height
@@ -459,7 +460,17 @@ export function createEngine(o: EngineOptions): Engine | null {
     compiled = true
     if (!ioSeen || visible.size) start()
   }
-  renderer.compileAsync(scene, camera).then(begin, begin)
+  loadCar().then(
+    (loaded) => {
+      if (disposed) return loaded.dispose()
+      car = loaded
+      scene.add(car.root)
+      renderer.compileAsync(scene, camera).then(begin, begin)
+    },
+    () => {
+      if (!disposed) o.onLost()
+    },
+  )
 
   const onLost = (e: Event) => {
     e.preventDefault()
@@ -481,7 +492,7 @@ export function createEngine(o: EngineOptions): Engine | null {
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("pointermove", onPointer)
       renderer.domElement.removeEventListener("webglcontextlost", onLost)
-      car.dispose()
+      car?.dispose()
       terrain.mesh.geometry.dispose()
       ;(terrain.mesh.material as THREE.Material).dispose()
       dust.points.geometry.dispose()
