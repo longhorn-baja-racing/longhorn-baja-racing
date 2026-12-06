@@ -34,10 +34,10 @@ export const shots: Record<string, Shot> = {
   dynamics: { cam: [2.55, 0.75, 2.75], target: [0.35, 0.38, 0.1], explode: 0.45, focus: corners, xray: 0, drive: 0, layout: "side", label: "Suspension / steering / brakes" },
   chassis: { cam: [2.9, 2.75, -2.7], target: [0, 0.78, 0], explode: 0.3, focus: ["chassis", "skid"], xray: 0, drive: 0, layout: "side", label: "Frame" },
   ergonomics: { cam: [2.15, 2.45, 2.05], target: [0.1, 0.7, 0], explode: 0.45, focus: ["ergonomics"], xray: 0, drive: 0, layout: "side", label: "Seat / controls / firewall" },
+  simval: { cam: [3.25, 1.85, 3.3], target: [0.15, 0.6, 0], explode: 0.3, focus: ["chassis", ...corners], xray: 0.6, drive: 0, layout: "side" },
+  manufacturing: { cam: [-3.5, 2.35, 3.2], target: [-0.05, 0.7, 0], explode: 0.4, focus: ["chassis", "skid", "rl", "rr"], xray: 0, drive: 0, layout: "side", label: "Machined and welded parts" },
   electronics: { cam: [1.95, 1.9, -2.15], target: [0.15, 0.85, -0.05], explode: 0.45, focus: ["electronics"], xray: 0, drive: 0, layout: "side", label: "Dash / data logger / harness" },
   software: { cam: [-3.0, 2.1, 3.05], target: [0, 0.7, 0], explode: 0.2, focus: all, xray: 1, drive: 0, layout: "side" },
-  "public-relations": { cam: [3.3, 0.62, 2.15], target: [0.1, 0.55, 0], explode: 0, focus: ["bodyL", "bodyR"], xray: 0, drive: 0.55, layout: "side", label: "Team livery" },
+  media: { cam: [3.3, 0.62, 2.15], target: [0.1, 0.55, 0], explode: 0, focus: ["bodyL", "bodyR"], xray: 0, drive: 0.55, layout: "side", label: "Team livery" },
   business: { cam: [0.6, 5.1, 0.9], target: [0, 0.4, 0], explode: 0.15, focus: all, xray: 0.55, drive: 0, layout: "side" },
-  "corporate-relations": { cam: [0.4, 0.95, 3.7], target: [0, 0.6, 0], explode: 0.55, focus: ["bodyL", "bodyR"], xray: 0, drive: 0, layout: "side", label: "Body panels" },
-  logistics: { cam: [-1.2, 1.05, 3.75], target: [0.2, 0.55, 0], explode: 0, focus: all, xray: 0, drive: 1, layout: "side" },
 }

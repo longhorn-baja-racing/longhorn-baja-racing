@@ -43,7 +43,7 @@ for (const route of pages) {
 
 const home = read("")
 for (const id of sections) assert.ok(home.includes('id="' + id + '"'), "home: #" + id + " section")
-for (const id of ["powertrain", "dynamics", "chassis", "ergonomics", "electronics", "software", "public-relations", "business", "corporate-relations", "logistics"]) {
+for (const id of ["powertrain", "dynamics", "chassis", "ergonomics", "simval", "manufacturing", "electronics", "software", "media", "business"]) {
   assert.ok(home.includes('data-shot="' + id + '"'), "home: 3D shot for " + id)
 }
 

@@ -98,8 +98,9 @@ test("every subteam has its own step in the 3D walkthrough", async ({ page, isMo
   const steps = page.locator(".step")
   await expect(steps).toHaveCount(10)
   await expect(page.locator("#powertrain")).toContainText("transmit power from the engine to the wheels")
-  await expect(page.locator("#logistics")).toContainText("transportation, storage, and event coordination")
-  await expect(page.locator(".step-kind--eng")).toHaveCount(6)
+  await expect(page.locator("#simval")).toContainText("checks those simulations against data from the real car")
+  await expect(page.locator("#business")).toContainText("corporate relations and logistics")
+  await expect(page.locator(".step-kind--eng")).toHaveCount(8)
   if (!isMobile) {
     const index = page.getByRole("navigation", { name: "Subteams" })
     await scrollTo(page, "#powertrain")
