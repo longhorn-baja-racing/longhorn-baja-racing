@@ -83,14 +83,13 @@ export default function Nav() {
             {sections.map((s, i) => (
               <li key={s.id} style={{ "--i": i } as CSSProperties}>
                 <Link href={`/#${s.id}`} prefetch={false} onClick={go(s.id)} aria-current={home && current === s.id ? "true" : undefined}>
-                  <span className="nav-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                   {s.label}
                 </Link>
               </li>
             ))}
           </ul>
           <a className="nav-cta" href={siteConfig.applyUrl} target="_blank" rel="noopener noreferrer">
-            Apply now <Arrow />
+            Apply <Arrow />
           </a>
         </nav>
         <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(!open)}>

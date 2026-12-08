@@ -13,8 +13,7 @@ export const metadata: Metadata = {
 export default function CalendarPage() {
   return (
     <PageShell
-      index="06"
-      label="What's next"
+      label="Calendar"
       title="Team calendar"
       lede="Keep up with team meetings, shop sessions, and upcoming events. All times are shown in Austin time."
       action={<a href={siteConfig.calendarUrl} target="_blank" rel="noopener noreferrer" className="button button--primary">Open / add in Google Calendar <Arrow /></a>}

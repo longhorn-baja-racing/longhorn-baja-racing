@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/site"
 export default function CalendarEmbed() {
   const [loaded, setLoaded] = useState(false)
   return (
-    <div className="calendar-panel" data-spotlight>
+    <div className="calendar-panel">
       {loaded ? (
         <iframe title="Longhorn Baja Racing team events" src={siteConfig.calendarEmbedUrl} referrerPolicy="strict-origin-when-cross-origin" className="calendar-frame" />
       ) : (

@@ -82,8 +82,8 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     title: "SimVal",
     description: "Simulation and validation: stress analysis, checked against data from the car.",
     details:
-      "The SimVal Subteam tests parts on the computer before they are built, then checks those simulations " +
-      "against data from the real car, finding the weak spots before the car finds them on the course.",
+      "The SimVal Subteam analyzes parts in simulation before they are built, then checks those simulations " +
+      "against data from the real car to confirm the designs hold up in competition.",
     active: true,
   },
   manufacturing: {
@@ -120,16 +120,16 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     title: "Media",
     description: "Photo, video, social media, and brand.",
     details:
-      "The Media Subteam photographs and films the team, edits it into posts and videos, and keeps everything " +
-      "we publish looking like it came from one team. Media took over from Public Relations.",
+      "The Media Subteam photographs and films the team, produces its posts and videos, and maintains a " +
+      "consistent brand across everything the team publishes. Media took over from Public Relations.",
     active: true,
   },
   business: {
     title: "Business",
     description: "Sponsors, finances, rules compliance, and travel.",
     details:
-      "The Business Subteam finds the money, manages the budget, keeps the car inside the SAE rules, and gets the " +
-      "car, the tools, and the people to competition. It now covers corporate relations and logistics too.",
+      "The Business Subteam manages sponsorships, the budget, compliance with the SAE rules, and travel to " +
+      "competition for the car, equipment, and team. It now covers corporate relations and logistics.",
     active: true,
   },
 }

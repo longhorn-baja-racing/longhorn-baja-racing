@@ -15,10 +15,9 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <PageShell
-      index="05"
       label="Merch"
       title="Merch"
-      lede="Rep Longhorn Baja on campus, in the shop, and at the track. Shop our collection on Printful for sizes, colors, and current pricing."
+      lede="Longhorn Baja Racing apparel and accessories, sold through our Printful store. See the store for sizes, colors, and current pricing."
       action={<a href={storeUrl} target="_blank" rel="noopener noreferrer" className="button button--primary">Visit the full store <Arrow /></a>}
     >
       <div className="product-grid">

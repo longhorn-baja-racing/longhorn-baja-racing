@@ -3,14 +3,13 @@ import type { Metadata } from "next"
 import { shareImage, siteConfig } from "@/lib/site"
 import Nav from "@/components/site/nav"
 import Footer from "@/components/site/footer"
-import Spotlight from "@/components/site/spotlight"
+import Reveal from "@/components/site/reveal"
 
 import "./globals.css"
-import { Archivo, IBM_Plex_Mono } from "next/font/google"
+import { Archivo } from "next/font/google"
 
-// Archivo's width axis gives the expanded, motorsport-style display type.
+// Archivo's width axis lets headings run slightly wider than body text.
 const sans = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" })
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -104,7 +103,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={sans.variable}>
       {/* Browser extensions such as Grammarly add body attributes before hydration.
           Limit suppression to this element; descendants still report mismatches. */}
       <body suppressHydrationWarning>
@@ -118,7 +117,7 @@ export default function RootLayout({
         <Nav />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
-        <Spotlight />
+        <Reveal />
       </body>
     </html>
   )

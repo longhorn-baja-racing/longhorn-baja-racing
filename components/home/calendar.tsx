@@ -6,14 +6,12 @@ import Arrow from "@/components/site/arrow"
 
 export default function Calendar() {
   return (
-    <section id="calendar" className="section" aria-labelledby="calendar-title">
+    <section id="calendar" className="section section--alt" aria-labelledby="calendar-title">
       <div className="shell calendar-grid">
         <SectionIntro
-          index="06"
-          label="Calendar"
           id="calendar-title"
-          title={<>What&apos;s next.</>}
-          lede="Keep up with team meetings, shop sessions, and upcoming events. All times are shown in Austin time."
+          title="Upcoming events"
+          lede="All times are Austin time."
         >
           <div className="intro-actions">
             <Link className="button button--ghost" href="/calendar/">Full calendar page</Link>

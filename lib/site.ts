@@ -35,8 +35,8 @@ export const siteConfig = {
 
 /** Sections of the one-page home, in scroll order. Ids double as URL hashes. */
 export const sections = [
-  { id: "about", label: "About" },
   { id: "subteams", label: "Subteams" },
+  { id: "about", label: "About" },
   { id: "members", label: "Team" },
   { id: "sponsors", label: "Sponsors" },
   { id: "merch", label: "Merch" },
@@ -58,5 +58,5 @@ export const shareImage = {
   url: siteConfig.socialImage,
   width: 1200,
   height: 630,
-  alt: "Longhorn Baja Racing car number 185 airborne over a dirt jump at competition",
+  alt: "Longhorn Baja Racing vehicle airborne over a dirt jump at competition",
 }

@@ -15,7 +15,7 @@ export default function Footer() {
       <div className="shell footer-grid">
         <div className="footer-brand">
           <Image src={asset("/lbr-logo-caption.svg")} alt="Longhorn Baja Racing" width={176} height={65} />
-          <p className="footer-tagline">Student-built off-road engineering at The University of Texas at Austin.</p>
+          <p className="footer-tagline">The Baja SAE team at The University of Texas at Austin.</p>
           <a className="footer-email" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
         </div>
         <nav aria-label="Footer" className="footer-links">
@@ -47,9 +47,7 @@ export default function Footer() {
       <div className="shell footer-base">
         <p>&copy; {new Date().getFullYear()} Longhorn Baja Racing. Austin, Texas.</p>
         <SeasonNote />
-        <p className="egg-hint">Psst: type 185.</p>
       </div>
-      <p className="footer-wordmark" aria-hidden="true">Longhorn Baja</p>
     </footer>
   )
 }

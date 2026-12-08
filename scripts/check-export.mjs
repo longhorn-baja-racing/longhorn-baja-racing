@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
+import { gunzipSync } from "node:zlib"
 
 // Run after npm run build; checks the actual GitHub Pages export.
 const pages = ["", "merch", "calendar"]
@@ -44,7 +45,10 @@ for (const route of pages) {
 const home = read("")
 for (const id of sections) assert.ok(home.includes('id="' + id + '"'), "home: #" + id + " section")
 for (const id of ["powertrain", "dynamics", "chassis", "ergonomics", "simval", "manufacturing", "electronics", "software", "media", "business"]) {
-  assert.ok(home.includes('data-shot="' + id + '"'), "home: 3D shot for " + id)
+  assert.ok(home.includes('id="' + id + '"'), "home: card for " + id)
+}
+for (const shot of ["float", "apart", "chassis", "powertrain", "dynamics", "ergonomics", "electronics", "together"]) {
+  assert.ok(home.includes('data-shot="' + shot + '"'), "home: 3D shot " + shot)
 }
 
 for (const [route, section] of Object.entries(moved)) {
@@ -77,4 +81,16 @@ assert.ok(statSync("public/baja-team-photo.webp").size < 500000)
 assert.ok(statSync("public/baja-action-mobile.webp").size < 150000)
 assert.ok(statSync("public/baja-action.webp").size < 350000)
 assert.ok(statSync("public/og-car.jpg").size < 300000, "share image stays small enough for link previews")
-console.log("Passed: 3 pages, 5 forwarding pages, sections, metadata, local links/assets, sitemap, calendar, lazy 3D, share images, image budgets.")
+assert.ok(statSync("public/car/side.webp").size < 200000, "side elevation drawing stays small")
+assert.ok(statSync("public/car/front.webp").size < 150000, "front elevation drawing stays small")
+// The 3D model: the build writes a gzipped copy that must match the plain one.
+assert.ok(statSync("out/models/car.glb").size < 1100000, "3D model stays under 1.1 MB")
+assert.ok(gunzipSync(readFileSync("out/models/car.glb.gz")).equals(readFileSync("out/models/car.glb")), "gzipped model matches car.glb")
+assert.ok(statSync("out/models/car.glb.gz").size < 800000, "gzipped 3D model stays under 800 KB")
+// The hero film autoplays on every visit: keep it light.
+assert.ok(statSync("public/film/car.mp4").size < 7000000, "hero film stays under 7 MB")
+assert.ok(statSync("public/film/car-portrait.mp4").size < 5000000, "phone hero film stays under 5 MB")
+assert.ok(statSync("public/film/car.av1.mp4").size < 5000000, "AV1 hero film stays under 5 MB")
+assert.ok(statSync("public/film/car-portrait.av1.mp4").size < 3500000, "AV1 phone film stays under 3.5 MB")
+assert.ok(statSync("public/film/poster.webp").size < 200000, "film poster stays small")
+console.log("Passed: 3 pages, 5 forwarding pages, sections, metadata, local links/assets, sitemap, calendar, lazy 3D, share images, image, model, and film budgets.")

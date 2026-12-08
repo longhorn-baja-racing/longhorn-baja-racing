@@ -1,10 +1,9 @@
 // Sponsors and partner organizations, grouped by tier in display order.
 // Local logos live in public/sponsors/; remote logos must use a host allowed in next.config.ts.
 //
-// The sponsor wall is dark: each logo shows in white (`mono`, made by
-// `python3 scripts/sponsor-logos.py`) and turns full color on a light card on
-// hover, edged in the sponsor's brand `color`. Without `mono`, the site whitens
-// the original logo with a CSS filter instead.
+// The sponsor wall shows each logo in full color on a white tile, underlined in
+// the sponsor's brand `color` on hover. `mono` files (white logos made by
+// `python3 scripts/sponsor-logos.py`) are kept for dark backgrounds.
 
 export type SponsorTier = "title" | "gold" | "bronze" | "general" | "partner"
 
@@ -15,9 +14,9 @@ export type Sponsor = {
   url?: string
   /** File in public/sponsors/mono/: the logo in white on transparent. */
   mono?: string
-  /** Brand color for the tile's edge and glow (taken from the logo). */
+  /** Brand color for the tile's hover underline (taken from the logo). */
   color: string
-  /** The logo itself is white: shown as is on the dark wall, inverted on the light hover card. */
+  /** The logo itself is white, so the light tile shows it inverted. */
   invert?: boolean
 }
 

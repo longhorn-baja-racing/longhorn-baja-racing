@@ -8,7 +8,7 @@ import { expect, test } from "./fixtures"
 const off = "?season=off&3d=off"
 
 const pages = [
-  ["/", "Design. Build. Race."],
+  ["/", "Longhorn Baja Racing"],
   ["/merch/", "Merch"],
   ["/calendar/", "Team calendar"],
 ]
@@ -44,7 +44,7 @@ for (const [path, heading] of pages) {
 test("home keeps every former page as a section", async ({ page }) => {
   await page.goto("/" + off)
   const main = page.getByRole("main")
-  for (const name of ["Who we are", "Ten subteams. One machine.", "The people behind the machine.", "Built with our partners.", "Rep the team.", "What's next.", "Build with us."]) {
+  for (const name of ["The car", "Subteams", "Vehicle dimensions", "Who we are", "Team leadership", "Our sponsors", "Team store", "Upcoming events", "Join or contact the team"]) {
     await expect(main.getByRole("heading", { level: 2, name })).toBeAttached()
   }
   await expect(main).toContainText("hands-on, student-led engineering team")
@@ -83,31 +83,75 @@ test("links from other pages land on home sections", async ({ page, isMobile }) 
   if (isMobile) await page.getByRole("button", { name: "Menu" }).click()
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: /Subteams$/ }).click()
   await expect(page).toHaveURL(/\/#subteams$/)
-  await expect(page.getByRole("heading", { name: "Ten subteams. One machine." })).toBeInViewport()
+  await expect(page.getByRole("heading", { name: "Subteams", exact: true })).toBeInViewport()
 })
 
-test("the hero scroll control presses down to the next section", async ({ page }) => {
+test("the hero scroll control presses down to the car", async ({ page }) => {
   await page.goto("/" + off)
-  await page.getByRole("link", { name: "Explore the team" }).click()
-  await expect(page).toHaveURL(/#about$/)
-  await expect(page.getByRole("heading", { name: "Who we are" })).toBeInViewport()
+  await page.getByRole("link", { name: "Explore the car" }).click()
+  await expect(page).toHaveURL(/#car$/)
+  await expect(page.locator("#car")).toBeInViewport()
 })
 
-test("every subteam has its own step in the 3D walkthrough", async ({ page, isMobile }) => {
+test("the hero film has a poster and a pause control", async ({ page }) => {
   await page.goto("/" + off)
-  const steps = page.locator(".step")
-  await expect(steps).toHaveCount(10)
-  await expect(page.locator("#powertrain")).toContainText("transmit power from the engine to the wheels")
-  await expect(page.locator("#simval")).toContainText("checks those simulations against data from the real car")
-  await expect(page.locator("#business")).toContainText("corporate relations and logistics")
-  await expect(page.locator(".step-kind--eng")).toHaveCount(8)
-  if (!isMobile) {
-    const index = page.getByRole("navigation", { name: "Subteams" })
-    await scrollTo(page, "#powertrain")
-    await index.getByRole("link", { name: /Chassis/ }).click()
-    await expect(page).toHaveURL(/#chassis$/)
-    await expect(index.getByRole("link", { name: /Chassis/ })).toHaveAttribute("aria-current", "step")
-  }
+  const video = page.locator(".film-video")
+  await expect(video).toHaveAttribute("poster", /\/film\/poster\.webp$/)
+  await expect(video).toHaveJSProperty("muted", true)
+  // Browsers that can play it get a pause control; ones that cannot get the still frame.
+  await expect(page.getByRole("button", { name: /background video/ }).or(page.locator(".film[data-still]"))).toBeVisible()
+})
+
+test("the hero film keeps looping after scrolling away and back", async ({ page }) => {
+  await page.goto("/" + off)
+  const video = page.locator(".film-video")
+  // Wait until the film is either playing or settled on the still.
+  await expect.poll(() => page.evaluate(() => !!document.querySelector(".film[data-still]") || !document.querySelector<HTMLVideoElement>(".film-video")!.paused)).toBe(true)
+  test.skip(await page.locator(".film[data-still]").count() > 0, "this browser shows the still frame")
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; document.getElementById("subteams")!.scrollIntoView() })
+  await expect(video).toHaveJSProperty("paused", true)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(video).toHaveJSProperty("paused", false)
+})
+
+test("the hero copy steps aside while the film is watched and returns on movement", async ({ page }) => {
+  await page.goto("/" + off)
+  await expect.poll(() => page.evaluate(() => !!document.querySelector(".film[data-still]") || !document.querySelector<HTMLVideoElement>(".film-video")!.paused)).toBe(true)
+  test.skip(await page.locator(".film[data-still]").count() > 0, "this browser shows the still frame")
+  const film = page.locator(".film")
+  await expect(film).not.toHaveAttribute("data-resting", "")
+  await expect(film).toHaveAttribute("data-resting", "", { timeout: 9000 })
+  await page.mouse.move(300, 300)
+  await page.mouse.move(320, 320)
+  await expect(film).not.toHaveAttribute("data-resting", "")
+  await expect(page.getByRole("link", { name: "Join the Team" })).toBeVisible()
+})
+
+test("the whole page turns light only once the light sections fill the screen, and back on the way up", async ({ page }) => {
+  await page.goto("/" + off)
+  const html = page.locator("html")
+  const place = (f: number) => page.evaluate(f => {
+    document.documentElement.style.scrollBehavior = "auto"
+    window.scrollBy(0, document.getElementById("subteams")!.getBoundingClientRect().top - innerHeight * f)
+  }, f)
+  await expect(html).toHaveAttribute("data-tone", "dark")
+  await place(0.6)
+  await expect(html).toHaveAttribute("data-tone", "dark")
+  await place(0.1)
+  await expect(html).toHaveAttribute("data-tone", "light")
+  await expect(page.locator("#subteams")).toHaveCSS("background-color", "rgb(255, 255, 255)")
+  await place(0.7)
+  await expect(html).toHaveAttribute("data-tone", "dark")
+})
+
+test("every subteam has a card and the car walkthrough names its systems", async ({ page }) => {
+  await page.goto("/" + off)
+  await expect(page.locator(".team-card")).toHaveCount(10)
+  await expect(page.locator("#powertrain")).toContainText("Getting power from the engine to the wheels.")
+  await expect(page.locator("#simval")).toContainText("checked against data from the car")
+  await expect(page.locator("#business")).toContainText("Sponsors, finances, rules compliance, and travel.")
+  await expect(page.locator(".chapter")).toHaveCount(5)
+  await expect(page.locator(".chapter-team")).toHaveText(["Chassis", "Powertrain", "Dynamics", "Ergonomics", "Electronics"])
 })
 
 test("the 3D stage loads lazily and never blocks the page", async ({ page, browserName }) => {
@@ -120,8 +164,8 @@ test("the 3D stage loads lazily and never blocks the page", async ({ page, brows
   await expect(stage).toHaveAttribute("data-state", /ready|off/, { timeout: 15000 })
   if (browserName === "chromium" && (await stage.getAttribute("data-state")) === "ready") {
     await expect(stage.locator("canvas")).toHaveCount(1)
-    await scrollTo(page, "#chassis")
-    await expect(page.locator(".stage-callout-text")).toHaveText("Frame", { timeout: 8000 })
+    await scrollTo(page, "[data-shot=chassis]")
+    await expect(page.locator(".stage-callout-text").first()).toHaveText("Frame", { timeout: 8000 })
   }
   // Leaving the page disposes the renderer cleanly.
   await page.getByRole("link", { name: /See all 17 items/ }).click()
