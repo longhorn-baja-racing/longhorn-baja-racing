@@ -13,6 +13,9 @@ import { useEffect } from "react"
     lift  blocks whose photo already peels: they only lift
   Things that arrive together are staggered. Nothing above the fold is touched,
   and with reduced motion (or without JavaScript) nothing is hidden at all.
+  When the page is scrolling fast, or a piece is already well inside the
+  screen by the time it is noticed, it simply appears: nothing ever sits
+  blank waiting for its animation.
   The styles are the "scroll reveals" rules in globals.css.
 */
 
@@ -21,7 +24,9 @@ const RISE = [".reveal", ".section-title", ".chapter-copy", ".examine .display"]
 const STAGGER = 0.05
 const MAX_DELAY = 0.25
 /** Longest wait for a late image before uncovering it anyway. */
-const IMAGE_WAIT = 700
+const IMAGE_WAIT = 350
+/** Scrolling faster than this (pixels per millisecond) uncovers pieces at once. */
+const FAST = 2.5
 /** Reveal transition plus margin, after which the element goes back to its own styles. */
 const SETTLE = 1100
 /** How far ahead of the screen images start loading: one and a half screens. */
@@ -59,13 +64,33 @@ export default function Reveal() {
     document.querySelectorAll<HTMLElement>(PEEL).forEach((el) => mark(el, "peel"))
     document.querySelectorAll<HTMLElement>(RISE).forEach((el) => mark(el, el.querySelector(PEEL) ? "lift" : "rise"))
 
+    // How fast the page is scrolling, smoothed over the last few events.
+    let speed = 0
+    let lastY = window.scrollY
+    let lastT = performance.now()
+    const onScroll = () => {
+      const now = performance.now()
+      const dt = Math.max(1, now - lastT)
+      speed = speed * 0.5 + (Math.abs(window.scrollY - lastY) / dt) * 0.5
+      lastY = window.scrollY
+      lastT = now
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    const rushed = (el: HTMLElement) =>
+      speed > FAST && performance.now() - lastT < 150 || el.getBoundingClientRect().top < window.innerHeight * 0.6
+
     const show = (el: HTMLElement, delay: number) => {
+      if (rushed(el)) {
+        el.dataset.instant = ""
+        delay = 0
+      }
       el.style.setProperty("--d", `${delay}s`)
       el.dataset.shown = ""
       const t = setTimeout(() => {
         timers.delete(t)
         delete el.dataset.reveal
         delete el.dataset.shown
+        delete el.dataset.instant
         el.style.removeProperty("--d")
       }, SETTLE + delay * 1000)
       timers.add(t)
@@ -84,7 +109,7 @@ export default function Reveal() {
         arriving.forEach((el, i) => {
           io.unobserve(el)
           const delay = Math.min(MAX_DELAY, i * STAGGER)
-          if (el.dataset.reveal === "peel") loaded(el).then(() => show(el, delay))
+          if (el.dataset.reveal === "peel" && !rushed(el)) loaded(el).then(() => show(el, delay))
           else show(el, delay)
         })
       },
@@ -111,12 +136,14 @@ export default function Reveal() {
     for (const el of marked) if (el.querySelector("img")) ahead.observe(el)
 
     return () => {
+      window.removeEventListener("scroll", onScroll)
       io.disconnect()
       ahead.disconnect()
       timers.forEach(clearTimeout)
       for (const el of marked) {
         delete el.dataset.reveal
         delete el.dataset.shown
+        delete el.dataset.instant
         el.style.removeProperty("--d")
       }
     }

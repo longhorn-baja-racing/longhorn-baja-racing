@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { asset } from "@/lib/site"
 import { subteams } from "@/lib/subteams"
 
@@ -11,13 +11,35 @@ import { subteams } from "@/lib/subteams"
   the list (hovering a name opens it too); on phones they open under the name.
   Each name is a button with the team's id, so links like /#chassis still land
   on it and open it.
+
+  The photos load quietly once the section is near, so opening a team never
+  shows an empty tile, and a hover opens a team only after the pointer rests
+  on it briefly, so sweeping across the list does not flash through them all.
 */
 
 const wide = () => window.matchMedia("(min-width: 960px)").matches
 const num = (i: number) => String(i + 1).padStart(2, "0")
+/** How long the pointer must rest on a name before hovering opens it. */
+const HOVER_INTENT = 120
 
 export default function Subteams() {
   const [open, setOpen] = useState(0)
+  const section = useRef<HTMLElement>(null)
+  const hover = useRef(0)
+
+  useEffect(() => {
+    const el = section.current
+    if (!el || !("IntersectionObserver" in window)) return
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      const warm = () => { for (const s of subteams) if (s.image) new window.Image().src = asset(s.image) }
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(warm, { timeout: 2000 })
+      else setTimeout(warm, 200)
+    }, { rootMargin: "100% 0px" })
+    io.observe(el)
+    return () => { io.disconnect(); window.clearTimeout(hover.current) }
+  }, [])
 
   useEffect(() => {
     const fromHash = () => {
@@ -30,7 +52,7 @@ export default function Subteams() {
   }, [])
 
   return (
-    <section id="subteams" className="section section--alt section--teams" aria-labelledby="subteams-title">
+    <section ref={section} id="subteams" className="section section--alt section--teams" aria-labelledby="subteams-title">
       <div className="shell">
         <h2 id="subteams-title" className="teams-title">Subteams</h2>
         <div className="teams" style={{ "--rows": subteams.length } as CSSProperties}>
@@ -45,8 +67,12 @@ export default function Subteams() {
                     className="teams-button"
                     aria-expanded={isOpen}
                     aria-controls={`${s.id}-detail`}
-                    onClick={() => setOpen(i)}
-                    onPointerEnter={(e) => { if (e.pointerType === "mouse" && wide()) setOpen(i) }}
+                    onClick={() => { window.clearTimeout(hover.current); setOpen(i) }}
+                    onPointerEnter={(e) => {
+                      window.clearTimeout(hover.current)
+                      if (e.pointerType === "mouse" && wide()) hover.current = window.setTimeout(() => setOpen(i), HOVER_INTENT)
+                    }}
+                    onPointerLeave={() => window.clearTimeout(hover.current)}
                   >
                     <span className="teams-num" aria-hidden="true">{num(i)}</span>
                     <span className="teams-name">{s.title}</span>

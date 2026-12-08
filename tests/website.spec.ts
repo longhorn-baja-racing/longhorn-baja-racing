@@ -98,7 +98,8 @@ test("the hero scroll control presses down to the car", async ({ page }) => {
 test("the hero film has a poster and a pause control", async ({ page }) => {
   await page.goto("/" + off)
   const video = page.locator(".film-video")
-  await expect(video).toHaveAttribute("poster", /\/film\/poster\.webp$/)
+  // The poster is a cover over the video, matched to the frame the film starts on.
+  await expect(page.locator(".film-cover")).toHaveCSS("background-image", /\/film\/poster(-portrait)?\.webp/)
   await expect(video).toHaveJSProperty("muted", true)
   // Browsers that can play it get a pause control; ones that cannot get the still frame.
   await expect(page.getByRole("button", { name: /background video/ }).or(page.locator(".film[data-still]"))).toBeVisible()
