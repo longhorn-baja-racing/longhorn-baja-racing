@@ -16,7 +16,7 @@ import { useEffect } from "react"
   The styles are the "scroll reveals" rules in globals.css.
 */
 
-const PEEL = [".team-card-image", ".about-photo", ".team-photo", ".lead-photo", ".product-image", ".drawing-art"].join(",")
+const PEEL = [".studio-shot-art", ".about-photo", ".team-photo", ".lead-photo", ".product-image", ".drawing-art"].join(",")
 const RISE = [".reveal", ".section-title", ".chapter-copy", ".examine .display"].join(",")
 const STAGGER = 0.05
 const MAX_DELAY = 0.25

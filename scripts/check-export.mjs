@@ -93,4 +93,8 @@ assert.ok(statSync("public/film/car-portrait.mp4").size < 5000000, "phone hero f
 assert.ok(statSync("public/film/car.av1.mp4").size < 5000000, "AV1 hero film stays under 5 MB")
 assert.ok(statSync("public/film/car-portrait.av1.mp4").size < 3500000, "AV1 phone film stays under 3.5 MB")
 assert.ok(statSync("public/film/poster.webp").size < 200000, "film poster stays small")
-console.log("Passed: 3 pages, 5 forwarding pages, sections, metadata, local links/assets, sitemap, calendar, lazy 3D, share images, image, model, and film budgets.")
+for (const f of readdirSync("public/car/stills")) {
+  const big = /^car-(fl-34|rl)\.webp$/.test(f)
+  assert.ok(statSync(`public/car/stills/${f}`).size < (big ? 260000 : 120000), `studio still ${f} stays small`)
+}
+console.log("Passed: 3 pages, 5 forwarding pages, sections, metadata, local links/assets, sitemap, calendar, lazy 3D, share images, image, model, still, and film budgets.")

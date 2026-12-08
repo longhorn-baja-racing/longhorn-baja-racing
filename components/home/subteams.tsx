@@ -1,73 +1,78 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { asset } from "@/lib/site"
 import { subteams } from "@/lib/subteams"
 
 /*
-  The subteams as one slim strip: a small photo (or a monogram where a team has
-  none), the name, and its one line. It scrolls sideways, by touch, trackpad,
-  keyboard, or the arrow buttons, so it never takes more than a band of the page.
+  The subteams as a numbered index under About, like a car maker's model menu.
+  One team is open at a time: on wide screens its photo and details sit beside
+  the list (hovering a name opens it too); on phones they open under the name.
+  Each name is a button with the team's id, so links like /#chassis still land
+  on it and open it.
 */
-/** The strip shows square 192 px crops of the subteam photos (public/subteams/thumbs/). */
-const thumb = (image: string) => image.replace("/subteams/", "/subteams/thumbs/")
+
+const wide = () => window.matchMedia("(min-width: 960px)").matches
+const num = (i: number) => String(i + 1).padStart(2, "0")
 
 export default function Subteams() {
-  const rail = useRef<HTMLUListElement>(null)
-  const [ends, setEnds] = useState({ start: true, end: false })
+  const [open, setOpen] = useState(0)
 
   useEffect(() => {
-    const el = rail.current
-    if (!el) return
-    const update = () => setEnds({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 4 })
-    update()
-    el.addEventListener("scroll", update, { passive: true })
-    window.addEventListener("resize", update)
-    return () => {
-      el.removeEventListener("scroll", update)
-      window.removeEventListener("resize", update)
+    const fromHash = () => {
+      const i = subteams.findIndex((s) => `#${s.id}` === window.location.hash)
+      if (i >= 0) setOpen(i)
     }
+    fromHash()
+    window.addEventListener("hashchange", fromHash)
+    return () => window.removeEventListener("hashchange", fromHash)
   }, [])
 
-  const step = (dir: 1 | -1) => {
-    const el = rail.current
-    if (!el) return
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: smooth ? "smooth" : "auto" })
-  }
-
   return (
-    <section id="subteams" className="section section--sliver" aria-labelledby="subteams-title">
-      <div className="shell sliver">
-        <div className="sliver-head">
-          <h2 id="subteams-title" className="sliver-title">Subteams</h2>
-          <div className="sliver-nav">
-            <button type="button" className="sliver-step" onClick={() => step(-1)} disabled={ends.start} aria-label="Previous subteams">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            </button>
-            <button type="button" className="sliver-step" onClick={() => step(1)} disabled={ends.end} aria-label="More subteams">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-            </button>
-          </div>
-        </div>
-        <ul ref={rail} className="team-rail" tabIndex={0} aria-labelledby="subteams-title" data-start={ends.start ? "" : undefined} data-end={ends.end ? "" : undefined}>
-          {subteams.map((s) => (
-            <li key={s.id} id={s.id} className="team-card">
-              <div className="team-card-image">
-                {s.image ? (
-                  <Image src={asset(thumb(s.image))} alt={s.imageAlt ?? ""} width={192} height={192} />
-                ) : (
-                  <span className="team-card-mark" aria-hidden="true">{s.title.slice(0, 1)}</span>
+    <section id="subteams" className="section section--alt section--teams" aria-labelledby="subteams-title">
+      <div className="shell">
+        <h2 id="subteams-title" className="teams-title">Subteams</h2>
+        <div className="teams" style={{ "--rows": subteams.length } as CSSProperties}>
+          {subteams.map((s, i) => {
+            const isOpen = i === open
+            return (
+              <div key={s.id} className="teams-item">
+                <h3 className="teams-heading">
+                  <button
+                    type="button"
+                    id={s.id}
+                    className="teams-button"
+                    aria-expanded={isOpen}
+                    aria-controls={`${s.id}-detail`}
+                    onClick={() => setOpen(i)}
+                    onPointerEnter={(e) => { if (e.pointerType === "mouse" && wide()) setOpen(i) }}
+                  >
+                    <span className="teams-num" aria-hidden="true">{num(i)}</span>
+                    <span className="teams-name">{s.title}</span>
+                    <span className="teams-desc">{s.description}</span>
+                  </button>
+                </h3>
+                {isOpen && (
+                  <div id={`${s.id}-detail`} className="teams-detail" role="region" aria-labelledby={s.id}>
+                    <div className="teams-media">
+                      {s.image ? (
+                        <Image src={asset(s.image)} alt={s.imageAlt ?? ""} width={880} height={480} sizes="(max-width: 959px) 92vw, 640px" />
+                      ) : (
+                        <div className="teams-mark" aria-hidden="true">
+                          <span className="teams-mark-num">{num(i)}</span>
+                          <span className="teams-mark-name">{s.title}</span>
+                        </div>
+                      )}
+                    </div>
+                    <p className="teams-details">{s.details}</p>
+                    {s.caption && <p className="teams-caption">{s.caption}</p>}
+                  </div>
                 )}
               </div>
-              <div className="team-card-text">
-                <h3 className="team-card-title">{s.title}</h3>
-                <p>{s.description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

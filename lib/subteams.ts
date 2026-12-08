@@ -9,6 +9,7 @@ export const subteamIds = [
   "simval",
   "manufacturing",
   "electronics",
+  "firmware",
   "software",
   "media",
   "business",
@@ -105,15 +106,23 @@ const subteamData: Record<SubteamId, Omit<Subteam, "id">> = {
     caption: "2026-27 powertrain board",
     active: true,
   },
+  firmware: {
+    title: "Firmware",
+    description: "Code that runs on the car's circuit boards.",
+    details:
+      "The Firmware Subteam writes the code that runs on the car's circuit boards, reading the sensors and " +
+      "passing data between boards over the CAN bus.",
+    image: "/subteams/firmware.webp",
+    imageAlt: "The team's firmware simulator showing every circuit board on the car running and talking over the CAN bus",
+    caption: "Firmware simulator",
+    active: true,
+  },
   software: {
     title: "Software",
-    description: "Firmware, data, and team tools.",
+    description: "Data, telemetry, and team tools.",
     details:
       "The Software Subteam visualizes live sensor data and captures vehicle telemetry for simulation " +
       "analysis to enhance overall performance for future competition vehicles.",
-    image: "/subteams/software.webp",
-    imageAlt: "The team's firmware simulator showing every circuit board on the car running and talking over the CAN bus",
-    caption: "Firmware simulator",
     active: true,
   },
   media: {

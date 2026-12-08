@@ -35,8 +35,8 @@ export const siteConfig = {
 
 /** Sections of the one-page home, in scroll order. Ids double as URL hashes. */
 export const sections = [
-  { id: "subteams", label: "Subteams" },
   { id: "about", label: "About" },
+  { id: "subteams", label: "Subteams" },
   { id: "members", label: "Team" },
   { id: "sponsors", label: "Sponsors" },
   { id: "merch", label: "Merch" },
