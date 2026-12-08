@@ -1,4 +1,3 @@
-import Arrow from "@/components/site/arrow"
 import { getSubteam, type SubteamId } from "@/lib/subteams"
 
 // The car, taken apart in zero g as the page scrolls. Each chapter anchors a
@@ -45,7 +44,6 @@ export default function Examine() {
       <div className="examine-close" data-shot="together">
         <div className="shell">
           <p className="display display--sm">Designed and built by students</p>
-          <a className="text-link text-link--light" href="#subteams">Meet the subteams <Arrow /></a>
         </div>
       </div>
     </section>

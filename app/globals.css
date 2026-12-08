@@ -284,7 +284,6 @@ main { display: block; min-height: 60vh; outline: none; }
 .examine-kicker { margin: 0 0 0.75rem; font-size: 0.85rem; font-weight: 650; letter-spacing: 0.14em; color: var(--dark-text-2); }
 .examine-beat { align-items: center; }
 .examine-close { align-items: flex-end; padding-bottom: 14vh; }
-.examine-close .text-link { margin-top: 1.5rem; }
 .text-link--light { color: #fff; border-color: rgb(255 255 255 / 0.4); }
 .text-link--light:hover { border-color: #fff; }
 .chapters { margin: 0; padding: 0; list-style: none; }
