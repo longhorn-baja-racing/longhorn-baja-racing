@@ -30,11 +30,8 @@ export default function Merch() {
     <section id="merch" className="section section--merch" aria-labelledby="merch-title">
       <div className="shell">
         <SectionIntro
-          index="05"
-          label="Merch"
           id="merch-title"
-          title={<>Rep the team.</>}
-          lede="Rep Longhorn Baja on campus, in the shop, and at the track. Shop our collection on Printful for sizes, colors, and current pricing."
+          title="Team store"
         >
           <div className="intro-actions">
             <Link className="button button--ghost" href="/merch/">See all {products.length} items</Link>

@@ -1,0 +1,239 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import { asset, siteConfig } from "@/lib/site"
+import Arrow from "@/components/site/arrow"
+import ScrollCue from "./scroll-cue"
+
+/*
+  Full-screen studio film of the car (rendered in Blender from the team's CAD).
+  It plays muted and loops for as long as it is on screen: scrolling away only
+  pauses it until it is back in view. Only the pause button stops it.
+
+  It stays a still (the poster frame) when the visitor asked for less motion or
+  less data, when autoplay is refused, on very weak devices, or when the first
+  seconds of playback show the device cannot keep up.
+
+  While the film plays at the top of the page and the visitor leaves the page
+  alone for a few seconds, the copy steps aside: the title and buttons sink
+  away and the name settles along the bottom on one line. Any movement, touch,
+  key, or scroll brings them back.
+*/
+const AV1 = 'video/mp4; codecs="av01.0.08M.08"'
+/** How long the visitor must leave the page alone before the copy steps aside. */
+const REST_AFTER = 4500
+
+type Nav = Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
+
+/**
+ * AV1 is half the size, but decoding it in software costs a lot of CPU (and
+ * battery), so only devices that decode it in hardware get it. Everyone else
+ * gets H.264, which every device decodes in hardware.
+ */
+async function hardwareAv1(el: HTMLVideoElement) {
+  const caps = navigator.mediaCapabilities
+  if (!caps) return false
+  const tall = window.matchMedia("(max-aspect-ratio: 4/5)").matches
+  try {
+    const info = await caps.decodingInfo({
+      type: "file",
+      video: { contentType: AV1, width: tall ? 608 : 1920, height: 1080, bitrate: 1_400_000, framerate: 24 },
+    })
+    return info.supported && info.powerEfficient && el.canPlayType(AV1) !== ""
+  } catch {
+    return false
+  }
+}
+
+/** Too weak to decode a full-screen film smoothly: two cores or less, or under 2 GB of memory. */
+function weakDevice() {
+  const nav = navigator as Nav
+  return (navigator.hardwareConcurrency || 4) <= 2 || (nav.deviceMemory ?? 4) < 2
+}
+
+export default function Film() {
+  const video = useRef<HTMLVideoElement>(null)
+  const userPaused = useRef(false)
+  const [playing, setPlaying] = useState(false)
+  const [still, setStill] = useState(false)
+  const [resting, setResting] = useState(false)
+
+  useEffect(() => {
+    const el = video.current
+    if (!el) return
+    const nav = navigator as Nav
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!nav.connection?.saveData
+    const onPlay = () => setPlaying(true)
+    const onPause = () => setPlaying(false)
+    el.addEventListener("play", onPlay)
+    el.addEventListener("pause", onPause)
+    if (reduced) {
+      userPaused.current = true
+    } else if (weakDevice()) {
+      const t = window.setTimeout(() => setStill(true))
+      return () => {
+        window.clearTimeout(t)
+        el.removeEventListener("play", onPlay)
+        el.removeEventListener("pause", onPause)
+      }
+    }
+
+    // Pick the sources first (AV1 or H.264), then load and play.
+    let ready = false
+    let disposed = false
+    let visible = true
+    void hardwareAv1(el).then((av1) => {
+      if (disposed) return
+      if (!av1) for (const s of el.querySelectorAll("source[data-av1]")) s.remove()
+      ready = true
+      if (!reduced) el.preload = "auto"
+      el.load()
+      resume()
+    })
+    const resume = () => {
+      if (!ready || !visible || userPaused.current) return
+      el.play().catch((e: DOMException) => {
+        // Refused (autoplay blocked, power saving) or no playable source: show the still.
+        // An AbortError only means a pause arrived first, e.g. a quick scroll away.
+        if (e.name === "NotAllowedError" || e.name === "NotSupportedError") setStill(true)
+      })
+    }
+    resume()
+    // Off screen it rests; back on screen it carries on looping.
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible) resume()
+      else el.pause()
+    })
+    io.observe(el)
+
+    // If the device drops a large share of frames early on, settle on the still.
+    const check = window.setTimeout(() => {
+      const q = el.getVideoPlaybackQuality?.()
+      if (q && q.totalVideoFrames > 48 && q.droppedVideoFrames / q.totalVideoFrames > 0.3) {
+        el.pause()
+        setStill(true)
+      }
+    }, 5000)
+
+    return () => {
+      disposed = true
+      window.clearTimeout(check)
+      io.disconnect()
+      el.removeEventListener("play", onPlay)
+      el.removeEventListener("pause", onPause)
+    }
+  }, [])
+
+  // Step the copy aside while the visitor just watches.
+  useEffect(() => {
+    if (!playing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let timer = 0
+    let rested = false
+    let wokeAt = 0
+    const rest = () => {
+      if (window.scrollY > window.innerHeight * 0.15 || document.visibilityState !== "visible") return arm()
+      rested = true
+      setResting(true)
+    }
+    const arm = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(rest, REST_AFTER)
+    }
+    const wake = () => {
+      if (rested) {
+        rested = false
+        wokeAt = performance.now()
+        setResting(false)
+      }
+      arm()
+    }
+    // A tap that wakes the copy should not also press a button that was out of sight.
+    const swallow = (e: MouseEvent) => {
+      if (performance.now() - wokeAt < 450 && (e.target as Element).closest?.(".film-copy")) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
+    const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "focusin"] as const
+    for (const type of events) document.addEventListener(type, wake, { passive: true, capture: true })
+    window.addEventListener("scroll", wake, { passive: true })
+    document.addEventListener("visibilitychange", wake)
+    document.addEventListener("click", swallow, true)
+    arm()
+    return () => {
+      window.clearTimeout(timer)
+      for (const type of events) document.removeEventListener(type, wake, { capture: true })
+      window.removeEventListener("scroll", wake)
+      document.removeEventListener("visibilitychange", wake)
+      document.removeEventListener("click", swallow, true)
+      if (rested) setResting(false)
+    }
+  }, [playing])
+
+  const toggle = () => {
+    const el = video.current
+    if (!el) return
+    userPaused.current = !el.paused
+    if (el.paused) el.play().catch(() => {})
+    else el.pause()
+  }
+
+  return (
+    <section
+      id="top"
+      className="film on-dark"
+      aria-labelledby="hero-title"
+      data-still={still ? "" : undefined}
+      data-resting={resting && playing ? "" : undefined}
+      style={still ? { backgroundImage: `url(${asset("/film/poster.webp")})` } : undefined}
+    >
+      <video
+        ref={video}
+        className="film-video"
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={asset("/film/poster.webp")}
+        aria-hidden="true"
+        tabIndex={-1}
+      >
+        {/* AV1 first (about half the size; removed unless decoded in hardware), H.264 otherwise; a tall cut for phones. */}
+        <source src={asset("/film/car-portrait.av1.mp4")} type={AV1} media="(max-aspect-ratio: 4/5)" data-av1="" />
+        <source src={asset("/film/car-portrait.mp4")} type="video/mp4" media="(max-aspect-ratio: 4/5)" />
+        <source src={asset("/film/car.av1.mp4")} type={AV1} data-av1="" />
+        <source src={asset("/film/car.mp4")} type="video/mp4" />
+      </video>
+      <div className="film-shade" aria-hidden="true" />
+      <div className="shell film-inner">
+        <div className="film-copy">
+          <h1 id="hero-title" className="film-title">
+            <span className="film-word">Longhorn</span> <span className="film-word">Baja</span> <span className="film-word">Racing</span>
+          </h1>
+          <p className="film-sub">Baja SAE at The University of Texas at Austin</p>
+          <div className="film-actions">
+            <a className="button button--primary" href={siteConfig.applyUrl} target="_blank" rel="noopener noreferrer">
+              Join the Team <Arrow />
+            </a>
+            <a className="button button--ghost" href={siteConfig.sponsorUrl} target="_blank" rel="noopener noreferrer">
+              Become a Sponsor
+            </a>
+          </div>
+        </div>
+        {/* The resting state: the name on one line along the bottom. */}
+        <p className="film-mark" aria-hidden="true">Longhorn Baja Racing</p>
+      </div>
+      <div className="shell film-foot">
+        <ScrollCue target="car" />
+        <button type="button" className="film-pause" onClick={toggle} hidden={still} aria-label={playing ? "Pause the background video" : "Play the background video"}>
+          {playing ? (
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+          )}
+        </button>
+      </div>
+    </section>
+  )
+}

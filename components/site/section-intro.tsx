@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 
 type Props = {
-  index: string
-  label: string
+  /** Small label above the heading; standalone pages use it, home sections do not. */
+  label?: string
   id: string
   title: ReactNode
   lede?: ReactNode
@@ -11,15 +11,11 @@ type Props = {
   children?: ReactNode
 }
 
-/** Numbered eyebrow, display heading, and optional lede shared by every section. */
-export default function SectionIntro({ index, label, id, title, lede, as: Tag = "h2", children }: Props) {
+/** Heading, optional label, and optional one-line lede shared by every section. */
+export default function SectionIntro({ label, id, title, lede, as: Tag = "h2", children }: Props) {
   return (
     <header className="section-intro">
-      <p className="eyebrow">
-        <span className="eyebrow-index">{index}</span>
-        <span className="eyebrow-rule" aria-hidden="true" />
-        {label}
-      </p>
+      {label && <p className="eyebrow">{label}</p>}
       <Tag id={id} className="section-title">{title}</Tag>
       {lede && <p className="section-lede">{lede}</p>}
       {children}

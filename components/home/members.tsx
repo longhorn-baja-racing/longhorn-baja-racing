@@ -28,21 +28,18 @@ export default function Members() {
     <section id="members" className="section" aria-labelledby="members-title">
       <div className="shell">
         <SectionIntro
-          index="03"
-          label="Team"
           id="members-title"
-          title={<>The people behind<br />the machine.</>}
-          lede="Meet the crew: the students responsible for guiding design, fabrication, operations, and competition."
+          title="Team leadership"
         />
         <figure className="team-photo reveal">
           <picture>
             <source media="(max-width: 640px)" srcSet={asset("/baja-team-photo-mobile.webp")} />
             <img src={asset("/baja-team-photo.webp")} alt="Longhorn Baja Racing team members together at a racetrack" width={1920} height={1280} loading="lazy" decoding="async" />
           </picture>
-          <figcaption>Longhorn Baja Racing</figcaption>
+          <figcaption>Longhorn Baja Racing team members at the track.</figcaption>
         </figure>
 
-        <h3 className="subhead">Leadership</h3>
+        <h3 className="subhead">Captains</h3>
         <ul className="leads leads--featured">
           {leadership.map((lead) => <LeadCard key={lead.name} lead={lead} featured />)}
         </ul>

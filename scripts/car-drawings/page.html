@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>car drawings</title></head>
+<body style="margin:0">
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Renders one hidden-line elevation of public/models/car.glb: white faces with
+// ink edges, an orthographic camera over a fixed window in meters, transparent
+// background. Reports wheel centers and the bounding box, and the image as WebP.
+import * as THREE from "three"
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js"
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js"
+
+const q = new URLSearchParams(location.search)
+const view = q.get("view")
+const width = Number(q.get("w")), height = Number(q.get("h"))
+const [left, right, bottom, top] = q.get("frame").split(",").map(Number)
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+renderer.setPixelRatio(1)
+renderer.setSize(width, height)
+renderer.setClearColor(0x000000, 0)
+document.body.appendChild(renderer.domElement)
+
+const loader = new GLTFLoader()
+loader.setMeshoptDecoder(MeshoptDecoder)
+const car = (await loader.loadAsync("/car.glb")).scene
+const scene = new THREE.Scene()
+scene.add(car)
+car.updateMatrixWorld(true)
+
+const fill = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })
+const ink = new THREE.LineBasicMaterial({ color: 0x15171a })
+const meshes = []
+car.traverse((o) => { if (o.isMesh) meshes.push(o) })
+for (const mesh of meshes) {
+  mesh.material = fill
+  mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 32), ink))
+}
+
+const round = (v) => v.toArray().map((n) => Math.round(n * 10000) / 10000)
+const wheels = {}
+car.traverse((o) => {
+  const m = /^(fl|fr|rl|rr)-wheel$/.exec(o.name)
+  if (m) wheels[m[1]] = round(o.getWorldPosition(new THREE.Vector3()))
+})
+const box = new THREE.Box3().setFromObject(car)
+// The tire is its own piece ("fl-tire"); older models had it inside "fl-wheel".
+const tire = new THREE.Box3().setFromObject(car.getObjectByName("fl-tire") ?? car.getObjectByName("fl-wheel"))
+
+const camera = new THREE.OrthographicCamera(left, right, top, bottom, 0.1, 100)
+if (view === "side") camera.position.set(0, 0, 20)
+else camera.position.set(20, 0, 0)
+camera.lookAt(0, 0, 0)
+renderer.render(scene, camera)
+
+window.result = {
+  geometry: { wheels, min: round(box.min), max: round(box.max), tireDiameter: Math.round((tire.max.y - tire.min.y) * 10000) / 10000 },
+  webp: renderer.domElement.toDataURL("image/webp", 0.88),
+}
+</script>
+</body>
+</html>

@@ -3,27 +3,20 @@ import Image from "next/image"
 import SectionIntro from "@/components/site/section-intro"
 import { asset, siteConfig } from "@/lib/site"
 import { sponsors, tiers, type Sponsor, type SponsorTier } from "@/lib/sponsors"
+import Arrow from "@/components/site/arrow"
 
-// Title and gold sponsors get the large cards at the top.
+// Title and gold sponsors get the large tiles at the top.
 const featuredTiers: SponsorTier[] = ["title", "gold"]
 const featured = sponsors.filter((s) => featuredTiers.includes(s.tier))
 const tierLabel = (id: SponsorTier) => tiers.find((t) => t.id === id)?.label ?? id
-import Arrow from "@/components/site/arrow"
 
-/**
- * A tile on the dark sponsor wall: the logo in white, edged in the sponsor's
- * brand color. On hover the tile turns light and the logo shows in full color.
- */
+/** A white tile with the sponsor's full-color logo, underlined in its brand color on hover. */
 function Logo({ sponsor }: { sponsor: Sponsor }) {
   const src = sponsor.logo.startsWith("http") ? sponsor.logo : asset(`/sponsors/${sponsor.logo}`)
-  const white = sponsor.mono ? asset(`/sponsors/mono/${sponsor.mono}`) : src
-  const whiten = !sponsor.mono && !sponsor.invert
-  const style = { "--brand": sponsor.color, "--logo": `url("${src}")` } as CSSProperties
   const inner = (
     <>
-      <span className="sponsor-logo" style={style}>
-        <Image src={white} alt={sponsor.name} width={240} height={120} className={whiten ? "sponsor-white sponsor-white--filter" : "sponsor-white"} />
-        <span className={sponsor.invert ? "sponsor-color sponsor-color--invert" : "sponsor-color"} aria-hidden="true" />
+      <span className="sponsor-logo" style={{ "--brand-color": sponsor.color } as CSSProperties}>
+        <Image src={src} alt={sponsor.name} width={240} height={120} className={sponsor.invert ? "sponsor-invert" : undefined} />
       </span>
       <span className="sponsor-name">
         {sponsor.name}
@@ -40,14 +33,11 @@ function Logo({ sponsor }: { sponsor: Sponsor }) {
 
 export default function Sponsors() {
   return (
-    <section id="sponsors" className="section" aria-labelledby="sponsors-title">
+    <section id="sponsors" className="section section--alt" aria-labelledby="sponsors-title">
       <div className="shell">
         <SectionIntro
-          index="04"
-          label="Sponsors"
           id="sponsors-title"
-          title={<>Built with<br />our partners.</>}
-          lede="The organizations, shops, and engineering partners that help turn our designs into a competition-ready vehicle."
+          title="Our sponsors"
         />
         <ul className="sponsors-featured">
           {featured.map((s) => (
@@ -72,11 +62,10 @@ export default function Sponsors() {
           })}
         </div>
 
-        <div className="sponsor-cta reveal" data-spotlight>
+        <div className="sponsor-cta on-dark reveal">
           <div>
-            <p className="eyebrow eyebrow--plain">Partner with us</p>
-            <p className="sponsor-cta-title">Put your name on the machine.</p>
-            <p className="sponsor-cta-text">Questions about the team, sponsorships, or working together? Our sponsorship packet covers how to get involved.</p>
+            <p className="sponsor-cta-title">Sponsor Longhorn Baja Racing</p>
+            <p className="sponsor-cta-text">Our sponsorship packet has the details on partnering with the team. For anything else, email us directly.</p>
           </div>
           <div className="sponsor-cta-actions">
             <a className="button button--primary" href={siteConfig.sponsorUrl} target="_blank" rel="noopener noreferrer">Become a Sponsor <Arrow /></a>
