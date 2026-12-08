@@ -63,9 +63,11 @@ html[data-tone="dark"] {
   --brand-text: #ef6a3c;
   color-scheme: dark;
 }
+/* Every element inherits these colors, so each frame of the fade restyles the
+   whole page: keep it short. */
 html[data-tone-ready] {
-  transition: --bg 0.7s var(--ease), --bg-alt 0.7s var(--ease), --line 0.7s var(--ease), --line-strong 0.7s var(--ease),
-    --text 0.7s var(--ease), --text-2 0.7s var(--ease), --text-3 0.7s var(--ease), --brand-text 0.7s var(--ease);
+  transition: --bg 0.5s var(--ease), --bg-alt 0.5s var(--ease), --line 0.5s var(--ease), --line-strong 0.5s var(--ease),
+    --text 0.5s var(--ease), --text-2 0.5s var(--ease), --text-3 0.5s var(--ease), --brand-text 0.5s var(--ease);
 }
 
 /* -------------------------------------------------------------------- base */
@@ -129,8 +131,9 @@ main { display: block; min-height: 60vh; outline: none; }
 .button--primary:hover { background: var(--brand-hover); }
 .button--ghost { border-color: var(--line-strong); background: transparent; color: var(--text); }
 .button--ghost:hover { border-color: var(--text); }
-.button--light { background: #fff; color: var(--text); }
-.button--light:hover { background: var(--bg-alt); }
+/* Always a white button, so its text is dark whatever the page tone. */
+.button--light { background: #fff; color: #15171a; }
+.button--light:hover { background: #f4f4f2; }
 .on-dark .button--ghost { border-color: rgb(255 255 255 / 0.35); color: var(--dark-text); }
 .on-dark .button--ghost:hover { border-color: #fff; background: rgb(255 255 255 / 0.06); }
 .text-link { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line-strong); padding-bottom: 2px; transition: border-color 0.2s; }
@@ -200,9 +203,18 @@ main { display: block; min-height: 60vh; outline: none; }
 /* -------------------------------------------------------------------- film */
 /* Full-screen studio film; copy sits low-left over a shade, like a car maker's launch page. */
 .film { --shell: 1400px; position: relative; display: grid; grid-template-rows: 1fr auto; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #050506; color: var(--dark-text); isolation: isolate; }
-.film-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-/* Devices that cannot play the film get its poster frame as a still. */
-.film[data-still] { background-position: center; background-size: cover; }
+/* The poster (wide, or tall on phones) covers the video until the video
+   reaches the poster's frame, so the switch cannot be seen; near the end of each pass it fades back to the
+   poster and starts again from that frame (film.tsx), so the loop is a
+   crossfade instead of a cut to black. */
+/* The video is never hidden itself (browsers stop loading a video they
+   consider invisible); the poster is a cover over it that lifts instantly. */
+.film-media { position: absolute; inset: 0; z-index: -2; }
+.film-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film-cover { position: absolute; inset: 0; background: var(--poster) center / cover no-repeat; }
+@media (max-aspect-ratio: 4/5) { .film-cover { background-image: var(--poster-tall); } }
+.film-media[data-shown] .film-cover { opacity: 0; }
+.film-media[data-shown][data-fading] .film-cover { opacity: 1; transition: opacity 0.6s linear; }
 .film[data-still] .film-video { display: none; }
 /* Keep the pause button's space so the page below never shifts. */
 .film-pause[hidden] { display: grid; visibility: hidden; }
@@ -631,10 +643,12 @@ a.sponsor:is(:hover, :focus-visible) .sponsor-logo::after { transform: none; }
   [data-reveal="rise"]:not([data-shown]) { clip-path: inset(0 0 100% 0); transform: translateY(20px); }
   [data-reveal="rise"][data-shown] { clip-path: inset(-1rem); }
   [data-reveal="lift"]:not([data-shown]) { transform: translateY(24px); }
+  /* Arrived during a fast scroll: no animation, just there. */
+  [data-reveal][data-instant], [data-reveal][data-instant] img { transition: none; }
 
   /* The opening: the film settles from a slow push, then the title, line, and
      buttons uncover in turn. */
-  .film-video { animation: film-settle 1.8s var(--ease) both; }
+  .film-media { animation: film-settle 1.8s var(--ease) both; }
   .film-word { animation: film-in 0.75s var(--ease) both; }
   .film-word:nth-child(1) { animation-delay: 0.1s; }
   .film-word:nth-child(2) { animation-delay: 0.18s; }

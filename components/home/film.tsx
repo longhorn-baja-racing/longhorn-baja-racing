@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { preload } from "react-dom"
 import { asset, siteConfig } from "@/lib/site"
 import Arrow from "@/components/site/arrow"
 import ScrollCue from "./scroll-cue"
@@ -20,6 +21,18 @@ import ScrollCue from "./scroll-cue"
   key, or scroll brings them back.
 */
 const AV1 = 'video/mp4; codecs="av01.0.08M.08"'
+/**
+ * The film opens with a fade from black and ends on a lit frame, so a plain
+ * loop would cut to black. Instead every pass starts at frame 72 (about three
+ * seconds in), the frame the posters (poster.webp, poster-portrait.webp) are
+ * made from: the poster covers the video until it is there, and near the end
+ * the poster fades back in before the video starts over under it.
+ */
+const POSTER_AT = 71 / 24
+/** Seconds before the end at which the video starts fading back to the poster. */
+const FADE_AT = 0.8
+/** Phones get the tall cut of the film and its poster. */
+const TALL = "(max-aspect-ratio: 4/5)"
 /** How long the visitor must leave the page alone before the copy steps aside. */
 const REST_AFTER = 4500
 
@@ -86,8 +99,11 @@ export default function Film() {
       if (disposed) return
       if (!av1) for (const s of el.querySelectorAll("source[data-av1]")) s.remove()
       ready = true
-      if (!reduced) el.preload = "auto"
+      // load() first: it restarts source selection without the removed AV1
+      // files. Raising preload before it would start fetching the source the
+      // element had already picked (the AV1 one) and waste a download.
       el.load()
+      if (!reduced) el.preload = "auto"
       resume()
     })
     const resume = () => {
@@ -99,6 +115,38 @@ export default function Film() {
       })
     }
     resume()
+
+    // Show the video only once it is at the poster's frame; loop through the poster.
+    const media = el.parentElement!
+    const atPoster = () => el.currentTime >= POSTER_AT - 0.25
+    // One seek to the poster's frame per pass; if the browser cannot seek
+    // there (no byte ranges), the film shows from wherever it is instead.
+    let seeking = false
+    const show = () => {
+      seeking = false
+      media.removeAttribute("data-fading")
+      media.setAttribute("data-shown", "")
+    }
+    const onPlaying = () => {
+      if (atPoster() || media.hasAttribute("data-shown") && !media.hasAttribute("data-fading")) return show()
+      if (seeking) return
+      seeking = true
+      el.currentTime = POSTER_AT
+    }
+    const onSeeked = () => { if (seeking) show() }
+    const onTime = () => {
+      if (el.duration && el.duration - el.currentTime < FADE_AT) media.setAttribute("data-fading", "")
+    }
+    const onEnded = () => {
+      seeking = true
+      el.currentTime = POSTER_AT
+      resume()
+    }
+    el.addEventListener("playing", onPlaying)
+    el.addEventListener("seeked", onSeeked)
+    el.addEventListener("timeupdate", onTime)
+    el.addEventListener("ended", onEnded)
+
     // Off screen it rests; back on screen it carries on looping.
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
@@ -122,6 +170,10 @@ export default function Film() {
       io.disconnect()
       el.removeEventListener("play", onPlay)
       el.removeEventListener("pause", onPause)
+      el.removeEventListener("playing", onPlaying)
+      el.removeEventListener("seeked", onSeeked)
+      el.removeEventListener("timeupdate", onTime)
+      el.removeEventListener("ended", onEnded)
     }
   }, [])
 
@@ -179,6 +231,10 @@ export default function Film() {
     else el.pause()
   }
 
+  // The poster is the first thing on screen: fetch the right one early.
+  preload(asset("/film/poster.webp"), { as: "image", fetchPriority: "high", media: `not all and ${TALL}` })
+  preload(asset("/film/poster-portrait.webp"), { as: "image", fetchPriority: "high", media: TALL })
+
   return (
     <section
       id="top"
@@ -186,25 +242,26 @@ export default function Film() {
       aria-labelledby="hero-title"
       data-still={still ? "" : undefined}
       data-resting={resting && playing ? "" : undefined}
-      style={still ? { backgroundImage: `url(${asset("/film/poster.webp")})` } : undefined}
+      style={{ "--poster": `url(${asset("/film/poster.webp")})`, "--poster-tall": `url(${asset("/film/poster-portrait.webp")})` } as CSSProperties}
     >
-      <video
-        ref={video}
-        className="film-video"
-        muted
-        loop
-        playsInline
-        preload="none"
-        poster={asset("/film/poster.webp")}
-        aria-hidden="true"
-        tabIndex={-1}
-      >
-        {/* AV1 first (about half the size; removed unless decoded in hardware), H.264 otherwise; a tall cut for phones. */}
-        <source src={asset("/film/car-portrait.av1.mp4")} type={AV1} media="(max-aspect-ratio: 4/5)" data-av1="" />
-        <source src={asset("/film/car-portrait.mp4")} type="video/mp4" media="(max-aspect-ratio: 4/5)" />
-        <source src={asset("/film/car.av1.mp4")} type={AV1} data-av1="" />
-        <source src={asset("/film/car.mp4")} type="video/mp4" />
-      </video>
+      <div className="film-media" aria-hidden="true">
+        <video
+          ref={video}
+          className="film-video"
+          muted
+          playsInline
+          preload="none"
+          aria-hidden="true"
+          tabIndex={-1}
+        >
+          {/* AV1 first (about half the size; removed unless decoded in hardware), H.264 otherwise; a tall cut for phones. */}
+          <source src={asset("/film/car-portrait.av1.mp4")} type={AV1} media={TALL} data-av1="" />
+          <source src={asset("/film/car-portrait.mp4")} type="video/mp4" media={TALL} />
+          <source src={asset("/film/car.av1.mp4")} type={AV1} data-av1="" />
+          <source src={asset("/film/car.mp4")} type="video/mp4" />
+        </video>
+        <div className="film-cover" />
+      </div>
       <div className="film-shade" aria-hidden="true" />
       <div className="shell film-inner">
         <div className="film-copy">
