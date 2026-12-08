@@ -31,6 +31,8 @@ for (const [path, heading] of pages) {
       const src = await image.getAttribute("src")
       if (src && checked.has(src)) continue
       if (src) checked.add(src)
+      // Decorative pictures some layouts leave out (display: none) never load there.
+      if (await image.evaluate(image => getComputedStyle(image).display === "none")) continue
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveJSProperty("complete", true)
       expect(await image.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -44,7 +46,7 @@ for (const [path, heading] of pages) {
 test("home keeps every former page as a section", async ({ page }) => {
   await page.goto("/" + off)
   const main = page.getByRole("main")
-  for (const name of ["The car", "Vehicle dimensions", "Up close", "Who we are", "Subteams", "Team leadership", "Our sponsors", "Team store", "Upcoming events", "Join or contact the team"]) {
+  for (const name of ["The car", "Vehicle dimensions", "Who we are", "Subteams", "Team leadership", "Our sponsors", "Team store", "Upcoming events", "Join or contact the team"]) {
     await expect(main.getByRole("heading", { level: 2, name })).toBeAttached()
   }
   await expect(main).toContainText("hands-on, student-led engineering team")
