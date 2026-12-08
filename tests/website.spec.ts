@@ -31,6 +31,8 @@ for (const [path, heading] of pages) {
       const src = await image.getAttribute("src")
       if (src && checked.has(src)) continue
       if (src) checked.add(src)
+      // Decorative pictures some layouts leave out (display: none) never load there.
+      if (await image.evaluate(image => getComputedStyle(image).display === "none")) continue
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveJSProperty("complete", true)
       expect(await image.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
@@ -44,7 +46,7 @@ for (const [path, heading] of pages) {
 test("home keeps every former page as a section", async ({ page }) => {
   await page.goto("/" + off)
   const main = page.getByRole("main")
-  for (const name of ["The car", "Subteams", "Vehicle dimensions", "Who we are", "Team leadership", "Our sponsors", "Team store", "Upcoming events", "Join or contact the team"]) {
+  for (const name of ["The car", "Vehicle dimensions", "Who we are", "Subteams", "Team leadership", "Our sponsors", "Team store", "Upcoming events", "Join or contact the team"]) {
     await expect(main.getByRole("heading", { level: 2, name })).toBeAttached()
   }
   await expect(main).toContainText("hands-on, student-led engineering team")
@@ -132,21 +134,28 @@ test("the whole page turns light only once the light sections fill the screen, a
   const html = page.locator("html")
   const place = (f: number) => page.evaluate(f => {
     document.documentElement.style.scrollBehavior = "auto"
-    window.scrollBy(0, document.getElementById("subteams")!.getBoundingClientRect().top - innerHeight * f)
+    window.scrollBy(0, document.getElementById("dimensions")!.getBoundingClientRect().top - innerHeight * f)
   }, f)
   await expect(html).toHaveAttribute("data-tone", "dark")
   await place(0.6)
   await expect(html).toHaveAttribute("data-tone", "dark")
   await place(0.1)
   await expect(html).toHaveAttribute("data-tone", "light")
-  await expect(page.locator("#subteams")).toHaveCSS("background-color", "rgb(255, 255, 255)")
+  await expect(page.locator("#dimensions")).toHaveCSS("background-color", "rgb(255, 255, 255)")
   await place(0.7)
   await expect(html).toHaveAttribute("data-tone", "dark")
 })
 
-test("every subteam has a card and the car walkthrough names its systems", async ({ page }) => {
+test("every subteam is listed and opens, and the car walkthrough names its systems", async ({ page }) => {
   await page.goto("/" + off)
-  await expect(page.locator(".team-card")).toHaveCount(10)
+  await expect(page.locator(".teams-button")).toHaveCount(11)
+  await expect(page.locator("#firmware")).toContainText("Firmware")
+  await expect(page.locator("#software")).toContainText("Software")
+  await expect(page.locator(".teams-detail")).toHaveCount(1)
+  await page.locator("#chassis").click()
+  await expect(page.locator("#chassis")).toHaveAttribute("aria-expanded", "true")
+  await expect(page.locator("#chassis-detail")).toContainText("strong, lightweight, and safe")
+  await expect(page.locator("#powertrain")).toHaveAttribute("aria-expanded", "false")
   await expect(page.locator("#powertrain")).toContainText("Getting power from the engine to the wheels.")
   await expect(page.locator("#simval")).toContainText("checked against data from the car")
   await expect(page.locator("#business")).toContainText("Sponsors, finances, rules compliance, and travel.")

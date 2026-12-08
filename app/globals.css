@@ -199,7 +199,7 @@ main { display: block; min-height: 60vh; outline: none; }
 
 /* -------------------------------------------------------------------- film */
 /* Full-screen studio film; copy sits low-left over a shade, like a car maker's launch page. */
-.film { position: relative; display: grid; grid-template-rows: 1fr auto; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #050506; color: var(--dark-text); isolation: isolate; }
+.film { --shell: 1400px; position: relative; display: grid; grid-template-rows: 1fr auto; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #050506; color: var(--dark-text); isolation: isolate; }
 .film-video { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 /* Devices that cannot play the film get its poster frame as a still. */
 .film[data-still] { background-position: center; background-size: cover; }
@@ -209,31 +209,38 @@ main { display: block; min-height: 60vh; outline: none; }
 .film-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(5 5 6 / 0.55) 0%, transparent 22%, transparent 52%, rgb(5 5 6 / 0.82) 100%); }
 /* A second, low-left pool of shade sits under the copy so the title never melts
    into a bright part of the film. */
-.film-shade::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 0% 100%, rgb(5 5 6 / 0.72), rgb(5 5 6 / 0.35) 45%, transparent 75%); transition: opacity 1.4s var(--ease); }
+.film-shade::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 0% 100%, rgb(5 5 6 / 0.7), rgb(5 5 6 / 0.32) 45%, transparent 75%); transition: opacity 1.4s var(--ease); }
 .film-inner { display: grid; grid-template-columns: minmax(0, 1fr); align-self: end; padding-bottom: clamp(1.5rem, 4vh, 3rem); container-type: inline-size; }
 .film-copy, .film-mark { grid-area: 1 / 1; }
 .film-copy { align-self: end; transition: opacity 1.1s var(--ease), transform 1.4s var(--ease); }
 /* The name, stacked and set heavy, with the logo stripe over it. */
-.film-title { margin: 0; font-size: clamp(2.8rem, 8.6vw, 8rem); font-weight: 800; font-variation-settings: "wdth" 125; line-height: 0.9; letter-spacing: -0.005em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 28px rgb(0 0 0 / 0.35); }
-.film-title::before { content: ""; display: block; width: clamp(3.5rem, 7vw, 6.5rem); height: clamp(5px, 0.5vw, 7px); margin-bottom: clamp(1rem, 2.2vw, 1.6rem); background: var(--stripe); }
-/* Each word carries one band of the logo as a hard offset shadow (yellow,
-   orange, red), which also lifts the white letters off bright parts of the film. */
-.film-word { display: block; text-shadow: 0.045em 0.045em 0 var(--word-shadow), 0 2px 28px rgb(0 0 0 / 0.35); }
-.film-word:nth-child(1) { --word-shadow: var(--logo-1); }
-.film-word:nth-child(2) { --word-shadow: var(--logo-2); }
-.film-word:nth-child(3) { --word-shadow: var(--logo-3); }
-.film-sub { margin: 1.1rem 0 0; font-size: clamp(0.98rem, 1.35vw, 1.15rem); font-weight: 500; color: #d6dade; }
+/* The name on one line in white, set wide and heavy like the logo's caption.
+   Like car makers' launch pages, it stays small and low in the corner so the
+   film remains the subject; no outline or colored shadow, legibility comes
+   from the shade over the film (film-shade) and a soft shadow. Phones wrap it
+   to two lines. */
+.film-title { margin: 0; font-size: clamp(1.75rem, 3vw, 3.25rem); font-weight: 700; font-variation-settings: "wdth" 115; line-height: 1; letter-spacing: 0; text-transform: uppercase; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 24px rgb(0 0 0 / 0.3); text-wrap: balance; }
+.film-word { display: inline-block; }
+/* The resting one-line name in the logo's colors: its hard diagonal bands
+   (yellow, orange, red, rising to the right), with a thin black outline so it
+   holds up over bright or orange parts of the film. */
+.film-mark { --outline: #0b0b0c; color: var(--logo-2); filter: drop-shadow(0.025em 0 0 var(--outline)) drop-shadow(-0.025em 0 0 var(--outline)) drop-shadow(0 0.025em 0 var(--outline)) drop-shadow(0 -0.025em 0 var(--outline)) drop-shadow(0 6px 22px rgb(0 0 0 / 0.45)); }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .film-mark { background: linear-gradient(162deg, var(--logo-1) 0 37%, var(--logo-2) 37% 64%, var(--logo-3) 64%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+@media (forced-colors: active) { .film-mark { background: none; color: CanvasText; } }
+.film-sub { margin: 0.75rem 0 0; font-size: clamp(0.98rem, 1.35vw, 1.15rem); font-weight: 500; color: #d6dade; }
 /* The resting state's one-line name: sized to the shell's width (cqi), it
    uncovers upward from the bottom while the copy sinks away. */
 .film-mark {
-  align-self: end; margin: 0; overflow: hidden; white-space: nowrap; font-size: 5.9cqi; font-weight: 800; font-variation-settings: "wdth" 125; line-height: 0.9; text-transform: uppercase; color: #fff;
-  clip-path: inset(100% 0 -0.1em 0); transform: translateY(0.35em); visibility: hidden; pointer-events: none;
+  align-self: end; margin: 0; overflow: hidden; white-space: nowrap; font-size: 5.9cqi; font-weight: 800; font-variation-settings: "wdth" 125; line-height: 0.9; text-transform: uppercase;
+  clip-path: inset(100% -0.5em -0.8em -0.5em); transform: translateY(0.35em); visibility: hidden; pointer-events: none;
   transition: clip-path 1.2s var(--ease), transform 1.4s var(--ease), visibility 0s 1.4s;
 }
 .film[data-resting] .film-copy { opacity: 0; transform: translateY(3rem); pointer-events: none; }
-.film[data-resting] .film-mark { clip-path: inset(-0.1em 0 -0.1em 0); transform: none; visibility: visible; transition: clip-path 1.4s var(--ease) 0.5s, transform 1.6s var(--ease) 0.5s, visibility 0s; }
+.film[data-resting] .film-mark { clip-path: inset(-0.8em -0.5em -0.8em -0.5em); transform: none; visibility: visible; transition: clip-path 1.4s var(--ease) 0.5s, transform 1.6s var(--ease) 0.5s, visibility 0s; }
 .film[data-resting] .film-shade::after { opacity: 0.55; }
-.film-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.film-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 .film-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem 1.5rem; border-top: 1px solid var(--dark-line); }
 .film-pause { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 50%; background: rgb(5 5 6 / 0.35); color: #fff; cursor: pointer; transition: border-color 0.2s; }
 .film-pause:hover { border-color: #fff; }
@@ -333,6 +340,26 @@ html[data-tone] .stage-callout-line { background: var(--text-3); }
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
+/* The tread render fills the empty space right of the statement on wide
+   screens, partly off the edge of the screen, and slides in from that edge. */
+.section--about { overflow: clip; }
+.about-head { position: relative; }
+.about-head > :not(.about-tread) { position: relative; z-index: 1; }
+.about-tread { display: none; }
+@media (min-width: 1200px) {
+  .about-head .statement { max-width: 46rem; }
+  .about-tread {
+    --pad: clamp(4.5rem, 10vw, 8rem);
+    display: block; position: absolute; z-index: 0; top: calc(1.5rem - var(--pad)); right: calc((100% - 100vw) / 2);
+    width: auto; height: calc(100% + var(--pad) + 1.75rem); transform: translateX(22%); pointer-events: none;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .about-tread { animation: tread-in linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    }
+  }
+}
+@keyframes tread-in { from { transform: translateX(60%); } to { transform: translateX(22%); } }
 .about-grid { display: grid; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
 @media (min-width: 960px) { .about-grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); } }
 .about-photo { position: relative; margin: 0; overflow: hidden; border-radius: var(--radius); background: var(--bg-alt); }
@@ -352,43 +379,79 @@ html[data-tone] .stage-callout-line { background: var(--text-3); }
 .fact dt { font-size: 0.85rem; font-weight: 550; color: var(--text-3); }
 
 /* ---------------------------------------------------------------- subteams */
-/* One slim band: heading and arrows, then a sideways strip of compact tiles. */
-.section--sliver { padding-block: clamp(2.5rem, 5vw, 3.5rem); border-bottom: 1px solid var(--line); }
-.sliver { display: grid; gap: 1.25rem; }
-.sliver-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.sliver-title { margin: 0; font-size: clamp(1.5rem, 2.4vw, 2rem); font-weight: 650; letter-spacing: -0.02em; }
-.sliver-nav { display: flex; gap: 0.5rem; }
-.sliver-step { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; color: var(--text); cursor: pointer; transition: border-color 0.2s, opacity 0.2s; }
-.sliver-step:hover:not(:disabled) { border-color: var(--text); }
-.sliver-step:disabled { opacity: 0.35; cursor: default; }
+/* A numbered index under About (same background, so it reads as part of it).
+   Wide screens: names on the left, the open team's photo and details on the
+   right. Phones: the open team unfolds under its name. */
+.section--teams { padding-top: 0; }
+.section--teams > .shell { padding-top: clamp(3rem, 7vw, 5rem); border-top: 1px solid var(--line); }
+.teams-title { margin: 0 0 clamp(1.5rem, 3vw, 2.25rem); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; font-variation-settings: "wdth" 112; letter-spacing: -0.015em; }
+.teams { display: grid; grid-template-columns: minmax(0, 1fr); }
+.teams-item:first-child .teams-heading { border-top: 1px solid var(--line-strong); }
+.teams-item { display: contents; }
+.teams-heading { margin: 0; border-bottom: 1px solid var(--line); }
+.teams-button {
+  position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); align-items: baseline; column-gap: 0.75rem;
+  width: 100%; padding: 0.95rem 1rem 0.95rem 0; border: 0; background: none; color: var(--text-3); font: inherit; text-align: left; cursor: pointer;
+  transition: color 0.25s var(--ease);
+}
+.teams-button::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 3px; background: linear-gradient(180deg, var(--logo-1), var(--logo-2), var(--logo-3)); transform: scaleY(0); transform-origin: top; transition: transform 0.35s var(--ease); }
+.teams-button:hover { color: var(--text); }
+.teams-button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.teams-button[aria-expanded="true"] { color: var(--text); }
+.teams-button[aria-expanded="true"]::before { transform: none; }
+.teams-num { font-size: 0.78rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; transition: color 0.25s, transform 0.35s var(--ease); }
+.teams-name { font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 700; font-variation-settings: "wdth" 112; letter-spacing: -0.01em; line-height: 1.15; transition: transform 0.35s var(--ease); }
+.teams-desc { grid-column: 2; margin-top: 0.3rem; font-size: 0.9rem; line-height: 1.45; color: var(--text-2); }
+.teams-button[aria-expanded="true"] .teams-num { color: var(--brand-text); }
+.teams-button[aria-expanded="true"] :is(.teams-num, .teams-name, .teams-desc) { transform: translateX(0.85rem); }
+.teams-desc { transition: transform 0.35s var(--ease); }
+.teams-detail { display: grid; gap: 1rem; padding: 0.25rem 0 1.5rem; animation: teams-open 0.5s var(--peel) both; }
+.teams-media { position: relative; overflow: hidden; aspect-ratio: 11 / 6; border-radius: var(--radius); background: var(--dark); }
+.teams-media img { display: block; width: 100%; height: 100%; object-fit: cover; animation: teams-settle 0.9s var(--ease) both; }
+.teams-details { margin: 0; max-width: 38rem; font-size: 1rem; line-height: 1.65; color: var(--text-2); }
+.teams-caption { margin: -0.4rem 0 0; font-size: 0.8rem; color: var(--text-3); }
+/* Teams without a photo: their number and name, set like the hero, on a dark tile with the stripe. */
+.teams-mark { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(1rem, 3vw, 1.75rem); color: #fff; background: radial-gradient(ellipse 80% 90% at 85% 10%, rgb(223 87 39 / 0.22), transparent 70%), var(--dark); }
+.teams-mark::after { content: ""; position: absolute; inset: auto 0 0; height: 5px; background: var(--stripe); }
+.teams-mark-num { font-size: 0.85rem; font-weight: 650; letter-spacing: 0.08em; color: rgb(255 255 255 / 0.6); }
+.teams-mark-name { font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 800; font-variation-settings: "wdth" 125; line-height: 0.95; text-transform: uppercase; overflow-wrap: anywhere; }
+@keyframes teams-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -1rem 0); } }
+@keyframes teams-settle { from { transform: scale(1.06); } to { transform: none; } }
 @media (min-width: 960px) {
-  .sliver { grid-template-columns: 11rem minmax(0, 1fr); align-items: center; gap: 2rem; }
-  .sliver-head { flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .teams { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); column-gap: clamp(2.5rem, 5vw, 5rem); }
+  .teams-heading { grid-column: 1; }
+  .teams-detail { grid-column: 2; grid-row: 1 / span var(--rows); align-self: start; position: sticky; top: calc(var(--header) + 1.5rem); padding: 0; }
+  /* Only the open team's one-liner shows in the list; the rest stay single lines. */
+  .teams-button:not([aria-expanded="true"]) .teams-desc { display: none; }
+  .teams-button { padding-block: 0.8rem; }
 }
-.team-rail {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(17.5rem, 19rem); gap: 0.75rem;
-  margin: 0; padding: 0 0 0.25rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; scrollbar-width: none;
-  /* Soft edges show there is more to either side. */
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 4rem), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 4rem), transparent);
+
+/* ----------------------------------------------------------------- studio */
+/* Studio renders on white. The whole-car shots touch the screen edge on their
+   cut-off side; the copy sits on the other side, on the shell's edge. */
+.section--studio { overflow: clip; padding-block: clamp(2rem, 5vw, 4rem); }
+.bleed { display: grid; align-items: center; gap: 1.5rem; margin-block: clamp(1.5rem, 5vw, 4rem); }
+.bleed-art { margin: 0; }
+.bleed + .bleed { margin-top: clamp(3rem, 9vw, 8rem); }
+@media (max-width: 959px) { .bleed--left .bleed-art { padding-right: 5%; } .bleed--right .bleed-art { padding-left: 5%; } }
+.bleed-art img { display: block; width: 100%; height: auto; }
+.bleed-copy { width: min(100% - 2 * var(--gutter), 30rem); margin-inline: auto; }
+.bleed-title { margin: 0 0 0.75rem; font-size: clamp(1.6rem, 3vw, 2.5rem); font-weight: 700; font-variation-settings: "wdth" 112; line-height: 1.05; letter-spacing: -0.015em; }
+.bleed-copy p { margin: 0 0 1.25rem; font-size: 1.02rem; line-height: 1.65; color: var(--text-2); }
+@media (min-width: 960px) {
+  .bleed { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); gap: clamp(2rem, 4vw, 4rem); }
+  .bleed--right { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
+  .bleed--right .bleed-art { order: 2; }
+  .bleed--left .bleed-copy { width: auto; margin: 0; padding-right: max(var(--gutter), (100vw - var(--shell)) / 2); }
+  .bleed--right .bleed-copy { width: auto; margin: 0; padding-left: max(var(--gutter), (100vw - var(--shell)) / 2); }
 }
-.team-rail::-webkit-scrollbar { display: none; }
-.team-rail[data-start] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 4rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 4rem), transparent); }
-.team-rail[data-end] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem); mask-image: linear-gradient(90deg, transparent, #000 2.5rem); }
-.team-rail[data-start][data-end] { -webkit-mask-image: none; mask-image: none; }
-.team-rail:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
-.team-card { display: flex; align-items: center; gap: 0.9rem; padding: 0.6rem 0.9rem 0.6rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); scroll-snap-align: start; scroll-margin-inline: 0; transition: border-color 0.2s; }
-.team-card:hover { border-color: var(--line-strong); }
-.team-card-image { flex: none; width: 84px; height: 84px; overflow: hidden; border-radius: 3px; background: #e6e6e2; }
-.team-card-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
-.team-card:hover .team-card-image img { transform: scale(1.06); }
-.team-card-text { min-width: 0; }
-.team-card-title { margin: 0; font-size: 1rem; font-weight: 650; letter-spacing: -0.005em; }
-.team-card-text p { margin: 0.2rem 0 0; font-size: 0.85rem; line-height: 1.4; color: var(--text-2); }
-/* Subteams without a photo get a dark tile with their initial over the logo stripe. */
-.team-card-mark { position: relative; display: grid; place-items: center; width: 100%; height: 100%; background: var(--dark); color: #fff; font-size: 2rem; font-weight: 700; font-variation-settings: "wdth" 118; }
-.team-card-mark::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--stripe); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bleed-art img { animation: bleed-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .bleed--right .bleed-art img { --from: 14%; }
+  }
+}
+@keyframes bleed-in { from { transform: translateX(var(--from, -14%)); } to { transform: none; } }
 
 /* ------------------------------------------------------------ car drawings */
 /* Elevations rendered from the CAD, with dimension lines drawn in SVG over
@@ -573,7 +636,6 @@ a.sponsor:is(:hover, :focus-visible) .sponsor-logo::after { transform: none; }
   /* The opening: the film settles from a slow push, then the title, line, and
      buttons uncover in turn. */
   .film-video { animation: film-settle 1.8s var(--ease) both; }
-  .film-title::before { animation: film-bar 0.7s var(--ease) both; transform-origin: left; }
   .film-word { animation: film-in 0.75s var(--ease) both; }
   .film-word:nth-child(1) { animation-delay: 0.1s; }
   .film-word:nth-child(2) { animation-delay: 0.18s; }
@@ -584,7 +646,6 @@ a.sponsor:is(:hover, :focus-visible) .sponsor-logo::after { transform: none; }
 }
 @keyframes film-settle { from { transform: scale(1.08); } to { transform: none; } }
 @keyframes film-in { from { clip-path: inset(0 0 100% 0); transform: translateY(24px); } to { clip-path: inset(-0.3em); transform: none; } }
-@keyframes film-bar { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes film-lift { from { transform: translateY(24px); } to { transform: none; } }
 
 /* ------------------------------------------------------ seasonal treats */

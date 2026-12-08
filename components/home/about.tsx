@@ -1,3 +1,4 @@
+import Image from "next/image"
 import SectionIntro from "@/components/site/section-intro"
 import { leads } from "@/lib/members"
 import { asset } from "@/lib/site"
@@ -15,10 +16,13 @@ const facts = [
 
 export default function About() {
   return (
-    <section id="about" className="section section--alt" aria-labelledby="about-title">
+    <section id="about" className="section section--alt section--about" aria-labelledby="about-title">
       <div className="shell">
-        <SectionIntro id="about-title" title="Who we are" />
-        <p className="statement">{statement}</p>
+        <div className="about-head">
+          <SectionIntro id="about-title" title="Who we are" />
+          <p className="statement">{statement}</p>
+          <Image className="about-tread" src={asset("/car/stills/tread.webp")} alt="" width={900} height={1146} sizes="340px" aria-hidden="true" />
+        </div>
 
         <div className="about-grid">
           <figure className="about-photo reveal">
