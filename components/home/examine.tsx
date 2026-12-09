@@ -5,7 +5,7 @@ import { getSubteam, type SubteamId } from "@/lib/subteams"
 // system; the one-line descriptions are the subteams' own.
 const chapters: { shot: string; team: SubteamId; title: string; text?: string }[] = [
   { shot: "chassis", team: "chassis", title: "Frame" },
-  { shot: "powertrain", team: "powertrain", title: "Kohler CH440, CVT, and gearbox" },
+  { shot: "powertrain", team: "powertrain", title: "Rehlko CH440, CVT, and gearbox" },
   { shot: "dynamics", team: "dynamics", title: "Suspension", text: "Upper and lower control arms up front, trailing arms in the rear." },
   { shot: "ergonomics", team: "ergonomics", title: "Cockpit" },
   { shot: "electronics", team: "electronics", title: "Brake light" },
