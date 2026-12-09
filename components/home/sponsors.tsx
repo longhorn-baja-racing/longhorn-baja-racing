@@ -5,8 +5,8 @@ import { asset, siteConfig } from "@/lib/site"
 import { sponsors, tiers, type Sponsor, type SponsorTier } from "@/lib/sponsors"
 import Arrow from "@/components/site/arrow"
 
-// Title and gold sponsors get the large tiles at the top.
-const featuredTiers: SponsorTier[] = ["title", "gold"]
+// Tier 1 and Tier 2 sponsors get the large tiles at the top.
+const featuredTiers: SponsorTier[] = ["tier1", "tier2"]
 const featured = sponsors.filter((s) => featuredTiers.includes(s.tier))
 const tierLabel = (id: SponsorTier) => tiers.find((t) => t.id === id)?.label ?? id
 

@@ -72,8 +72,7 @@ RULES = {
     "scca.avif": lambda p, bg: 0.0 if bg else (1.0 if lum(p) > 200 or (hsv(p)[1] > 0.5 and p[0] > 150) else 0.0),
     "lcc.avif": lambda p, bg: min(1.0, max(0.0, (lum(p) - 218) / 12)) if hsv(p)[1] < 0.1 else 0.0,
     "umatek.avif": lambda p, bg: 0.0 if bg else min(1.0, max(0.0, (lum(p) - 25) / 30)),
-    "united_mechanical.avif": lambda p, bg: min(1.0, max(0.0, (hsv(p)[1] - 0.25) / 0.2)),  # colored ink only, so the bar's lettering stays cut out
-    "afco.png": lambda p, bg: (p[3] / 255) * min(1.0, max(0.0, (lum(p) - 50) / 50)),
+    "united_mechanical.svg": lambda p, bg: min(1.0, max(0.0, (hsv(p)[1] - 0.25) / 0.2)),  # colored ink only, so the bar's lettering stays cut out
 }
 # Background color to remove for the default rule, when the corners are not transparent.
 BACKGROUND = {"umatek.avif": (0, 0, 0), "rallyready.jpg": (244, 240, 202)}
