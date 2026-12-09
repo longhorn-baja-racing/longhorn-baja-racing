@@ -486,11 +486,14 @@ html[data-tone] .stage-callout-line { background: var(--text-3); }
 .spec-row dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .spec-in { font-weight: 700; }
 .spec-mm { display: block; font-size: 0.8rem; color: var(--text-3); }
-/* The drawing plots itself left to right as it scrolls in, then the dimensions appear. */
+/* The drawing plots itself left to right as it scrolls in, then the dimensions appear.
+   Both run on the drawing's own timeline: on their own boxes, the tall height
+   dimension would appear well after the others. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .drawing-art img { animation: plot linear both; animation-timeline: view(); animation-range: entry 5% entry 90%; }
-    .drawing-art .dim { animation: dim-in linear both; animation-timeline: view(); animation-range: entry 80% entry 100%; }
+    .drawing-art { view-timeline: --plot; }
+    .drawing-art img { animation: plot linear both; animation-timeline: --plot; animation-range: entry 5% entry 90%; }
+    .drawing-art .dim { animation: dim-in linear both; animation-timeline: --plot; animation-range: entry 80% entry 100%; }
   }
 }
 @keyframes plot { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
