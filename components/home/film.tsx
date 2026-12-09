@@ -85,7 +85,9 @@ export default function Film() {
     const nav = navigator as Nav
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || !!nav.connection?.saveData
     const onPlay = () => setPlaying(true)
-    const onPause = () => setPlaying(false)
+    // Reaching the end fires a pause just before the loop starts over (see
+    // onEnded); that pause must not wake the resting copy.
+    const onPause = () => { if (!el.ended) setPlaying(false) }
     el.addEventListener("play", onPlay)
     el.addEventListener("pause", onPause)
     if (reduced) {
@@ -151,6 +153,8 @@ export default function Film() {
       seeking = true
       el.currentTime = POSTER_AT
       resume()
+      // Not started over (scrolled away, or paused by the visitor): stopped.
+      if (el.paused) setPlaying(false)
     }
     el.addEventListener("playing", onPlaying)
     el.addEventListener("seeked", onSeeked)
