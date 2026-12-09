@@ -52,9 +52,9 @@ test("home keeps every former page as a section", async ({ page }) => {
   await expect(main).toContainText("hands-on, student-led engineering team")
   await expect(main).toContainText("We aim to give hands-on engineering experience")
   await expect(main).toContainText("meaningful opportunities to get involved in motorsports")
-  await expect(page.locator(".lead")).toHaveCount(17)
+  await expect(page.locator(".lead")).toHaveCount(16)
   await expect(page.locator(".lead-name").first()).toHaveText("Yash Tate")
-  await expect(page.locator("#sponsors").getByRole("img")).toHaveCount(14)
+  await expect(page.locator("#sponsors").getByRole("img")).toHaveCount(18)
   await expect(page.getByRole("link", { name: /Walker Department of Mechanical Engineering/ })).toHaveAttribute("href", "https://www.me.utexas.edu")
 })
 
