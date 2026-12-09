@@ -4,6 +4,7 @@ import { shareImage, siteConfig } from "@/lib/site"
 import Nav from "@/components/site/nav"
 import Footer from "@/components/site/footer"
 import Reveal from "@/components/site/reveal"
+import ConsoleSignature from "@/components/site/console-signature"
 
 import "./globals.css"
 import { Archivo } from "next/font/google"
@@ -118,6 +119,7 @@ export default function RootLayout({
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
         <Reveal />
+        <ConsoleSignature />
       </body>
     </html>
   )
