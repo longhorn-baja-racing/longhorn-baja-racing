@@ -12,8 +12,9 @@ import ScrollCue from "./scroll-cue"
   pauses it until it is back in view. Only the pause button stops it.
 
   It stays a still (the poster frame) when the visitor asked for less motion or
-  less data, when autoplay is refused, on very weak devices, or when the first
-  seconds of playback show the device cannot keep up.
+  less data, on very weak devices, or when the first seconds of playback show
+  the device cannot keep up. If autoplay is refused (iOS Low Power Mode) it
+  shows the poster with a play button.
 
   While the film plays at the top of the page and the visitor leaves the page
   alone for a few seconds, the copy steps aside: the title and buttons sink
@@ -58,10 +59,17 @@ async function hardwareAv1(el: HTMLVideoElement) {
   }
 }
 
-/** Too weak to decode a full-screen film smoothly: two cores or less, or under 2 GB of memory. */
+/**
+ * Too weak to decode a full-screen film smoothly: two cores or less, or under
+ * 2 GB of memory. Only Chromium reports deviceMemory, and only there is the
+ * core count trusted: every browser on iOS (all WebKit) reports at most 2
+ * cores as a fingerprinting guard, which would leave every iPhone on the
+ * still. Elsewhere the dropped-frame check below catches devices that lag.
+ */
 function weakDevice() {
   const nav = navigator as Nav
-  return (navigator.hardwareConcurrency || 4) <= 2 || (nav.deviceMemory ?? 4) < 2
+  if (nav.deviceMemory === undefined) return false
+  return nav.deviceMemory < 2 || (navigator.hardwareConcurrency || 4) <= 2
 }
 
 export default function Film() {
@@ -109,9 +117,11 @@ export default function Film() {
     const resume = () => {
       if (!ready || !visible || userPaused.current) return
       el.play().catch((e: DOMException) => {
-        // Refused (autoplay blocked, power saving) or no playable source: show the still.
-        // An AbortError only means a pause arrived first, e.g. a quick scroll away.
-        if (e.name === "NotAllowedError" || e.name === "NotSupportedError") setStill(true)
+        // Autoplay refused (e.g. iOS Low Power Mode): stay on the poster but
+        // keep the play button, since a tap is allowed to start it. No
+        // playable source: show the still. An AbortError only means a pause
+        // arrived first, e.g. a quick scroll away.
+        if (e.name === "NotSupportedError") setStill(true)
       })
     }
     resume()
