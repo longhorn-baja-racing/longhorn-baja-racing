@@ -16,6 +16,7 @@ export const leads: readonly Lead[] = [
   { name: "Retvin Pant", role: "Co-Captain and Dynamics Lead", image: "/members/retvinpant.webp", focus: "47% 40%", leadership: true },
   { name: "Peter Vlahakis", role: "Co-Vice Captain, Chassis and Manufacturing Lead", image: "/members/petervlahakis.jpg", focus: "55% 35%", leadership: true },
   { name: "Abigail Mears", role: "Co-Vice Captain and Logistics Lead", image: "/members/abigailmears.avif", focus: "50% 30%", leadership: true },
+  { name: "Romer", role: "Powertrain Co-Lead", image: "/members/romer.webp", focus: "50% 30%" },
   { name: "Jestin Castillo", role: "Ergonomics Lead", image: "/members/jestincastillo.jpg", focus: "50% 30%" },
   { name: "John Moreno", role: "Ergonomics Co-Lead", image: "/members/johnmoreno.avif", focus: "50% 30%" },
   { name: "Pradyota Phaneesh", role: "Chassis Lead", image: "/members/prad.webp", focus: "55% 55%" },
